@@ -1,0 +1,110 @@
+// Mapa com zoom, camadas e máscaras
+// ===================== Mapa com zoom =====================
+const VB0 = {x:0,y:0,w:600,h:600};
+let VB = {...VB0}, redrawT = null;
+const svgEl = () => document.getElementById('map');
+function setVB(v){ VB = v; svgEl().setAttribute('viewBox',`${v.x.toFixed(1)} ${v.y.toFixed(1)} ${v.w.toFixed(1)} ${v.h.toFixed(1)}`); clearTimeout(redrawT); redrawT = setTimeout(drawDyn, 110); }
+function clampVB(v){ const w = clamp(v.w, 60, 640), h = w*VB0.h/VB0.w; return {w, h, x:clamp(v.x,-w*0.4,600-w*0.6), y:clamp(v.y,-h*0.4,VB0.h-h*0.6)}; }
+function zoomAt(f, sx, sy){ const w = clamp(VB.w*f,60,640), k = w/VB.w; setVB(clampVB({x:sx-(sx-VB.x)*k, y:sy-(sy-VB.y)*k, w, h:w*VB0.h/VB0.w})); }
+function animVB(to){
+  const from = {...VB}, t0 = performance.now(), dur = RM_REDUCED?1:420;
+  const st = now => { const k = clamp((now-t0)/dur,0,1), e = 1-Math.pow(1-k,3);
+    setVB({x:from.x+(to.x-from.x)*e, y:from.y+(to.y-from.y)*e, w:from.w+(to.w-from.w)*e, h:from.h+(to.h-from.h)*e});
+    if (k<1) requestAnimationFrame(st); };
+  requestAnimationFrame(st);
+}
+function zoomTo(se, keep){
+  if (!se){ animVB({x:-10,y:10,w:620,h:620}); return; }
+  const s = SE[se], w = keep && VB.w<200 ? VB.w : 140, h = w*VB0.h/VB0.w;
+  const mobile = innerWidth<=980 && PANEL_OPEN;
+  animVB(clampVB({x:px(s.lon)-w/2, y:py(s.lat)-h*(mobile?0.3:0.5), w, h}));
+}
+function toSvg(e){ const pt = svgEl().createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svgEl().getScreenCTM().inverse()); }
+function initMap(){
+  const svg = svgEl();
+  const out = BR.map(([lo,la])=>`${px(lo).toFixed(1)},${py(la).toFixed(1)}`).join(' ');
+  let h = `<defs>
+    <pattern id="waves" width="40" height="22" patternUnits="userSpaceOnUse"><path d="M0 11q10-7 20 0t20 0" fill="none" stroke="#ffffff" stroke-opacity=".16" stroke-width="2"/></pattern>
+    <pattern id="grass" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#86cf5a"/><circle cx="4" cy="5" r="1.1" fill="#9ade6c"/><circle cx="12" cy="12" r="1.1" fill="#78c24d"/></pattern>
+    <radialGradient id="gHeat"><stop offset="0" stop-color="#ff3b2a" stop-opacity=".7"/><stop offset=".6" stop-color="#ff6a2a" stop-opacity=".3"/><stop offset="1" stop-color="#ff6a2a" stop-opacity="0"/></radialGradient></defs>`;
+  h += `<rect x="-600" y="-600" width="1800" height="1800" fill="url(#waves)"/>`;
+  const land = STATES.map(st=>st.d).join('');
+  h += `<clipPath id="brclip"><path d="${land}"/></clipPath>`;
+  h += `<path d="${land}" fill="#2a5b23" transform="translate(0 7)"/>`;
+  h += `<path d="${land}" fill="url(#grass)" stroke="#2f6d2a" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+  h += `<g id="mask"></g>`;
+  h += `<g id="ufs" style="display:none">${STATES.map((st,i)=>`<path d="${st.d}" fill="${i%2?'rgba(255,255,255,.10)':'rgba(11,31,58,.08)'}" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="5 3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join('')}<g id="uflab"></g></g>`;
+  h += `<g id="reg"></g><g id="heat"></g>`;
+  LINES.forEach(([a,b])=> h += `<line x1="${px(SE[a].lon)}" y1="${py(SE[a].lat)}" x2="${px(SE[b].lon)}" y2="${py(SE[b].lat)}" stroke="#1b3d66" stroke-width="2" stroke-linecap="round" opacity=".85" vector-effect="non-scaling-stroke"/>`);
+  HVDC.forEach(([a,b])=> h += `<line x1="${px(SE[a].lon)}" y1="${py(SE[a].lat)}" x2="${px(SE[b].lon)}" y2="${py(SE[b].lat)}" stroke="#1b3d66" stroke-width="2" stroke-dasharray="6 5" opacity=".6" vector-effect="non-scaling-stroke"/>`);
+  PIPES.forEach(pp=>{ const d = 'M'+pp.p.map(([lo,la])=>`${px(lo).toFixed(1)} ${py(la).toFixed(1)}`).join('L'); h += `<path d="${d}" fill="none" stroke="#0b1f3a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity=".55" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="#ff8a2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`; });
+  h += `<g id="dyn"></g>`;
+  svg.innerHTML = h;
+  const ptrs = new Map(); let drag = null, pinch = null, moved = 0;
+  svg.addEventListener('wheel', e=>{ e.preventDefault(); const p = toSvg(e); zoomAt(e.deltaY>0?1.15:1/1.15, p.x, p.y); }, {passive:false});
+  svg.addEventListener('pointerdown', e=>{
+    svg.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); moved = 0;
+    if (ptrs.size===1) drag = {x:e.clientX, y:e.clientY, vb:{...VB}, tgt:e.target};
+    if (ptrs.size===2){ const [a,b]=[...ptrs.values()]; pinch = {d:Math.hypot(a.x-b.x,a.y-b.y), w:VB.w}; drag = null; }
+  });
+  svg.addEventListener('pointermove', e=>{
+    if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    const ctm = svg.getScreenCTM(), k = ctm ? 1/ctm.a : 1;
+    if (pinch && ptrs.size===2){ const [a,b]=[...ptrs.values()]; const d = Math.hypot(a.x-b.x,a.y-b.y); const p = toSvg({clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2}); zoomAt(clamp(pinch.w*pinch.d/d,60,640)/VB.w, p.x, p.y); moved = 99; return; }
+    if (drag){ const dx = e.clientX-drag.x, dy = e.clientY-drag.y; moved = Math.max(moved, Math.abs(dx)+Math.abs(dy)); if (moved>5){ svg.classList.add('drag'); setVB(clampVB({x:drag.vb.x-dx*k, y:drag.vb.y-dy*k, w:drag.vb.w, h:drag.vb.h})); } }
+  });
+  const up = e=>{
+    ptrs.delete(e.pointerId); svg.classList.remove('drag');
+    if (drag && moved<=5){ const g = drag.tgt.closest && drag.tgt.closest('.se'); if (g) onSE(g.dataset.id); }
+    if (ptrs.size<2) pinch = null; if (!ptrs.size) drag = null;
+  };
+  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+  svg.addEventListener('dblclick', e=>{ const p = toSvg(e); zoomAt(0.5, p.x, p.y); });
+  svg.addEventListener('keydown', e=>{ const g = e.target.closest && e.target.closest('.se'); if (g && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); onSE(g.dataset.id); } });
+  document.getElementById('zin').onclick = ()=>zoomAt(1/1.6, VB.x+VB.w/2, VB.y+VB.h/2);
+  document.getElementById('zout').onclick = ()=>zoomAt(1.6, VB.x+VB.w/2, VB.y+VB.h/2);
+  document.getElementById('zreset').onclick = ()=>zoomTo(null);
+  addEventListener('resize', ()=>{ clearTimeout(redrawT); redrawT = setTimeout(drawDyn,150); });
+}
+function onSE(id){ if (!G || G.over) return; G.sel = id; openTab('local'); drawDyn(); if (VB.w>220) zoomTo(id); }
+const SLOTS = [[13,-3],[-13,-3],[0,10],[14,10],[-14,10],[0,-15],[26,3],[-26,3],[13,22],[-13,22]];
+function drawDyn(){
+  const g = document.getElementById('dyn'), heat = document.getElementById('heat'), rg = document.getElementById('reg'); if (!g) return;
+  const ctm = svgEl().getScreenCTM(), sc = ctm && ctm.a ? ctm.a : 1.08;
+  const u = 30*Math.pow(sc/1.08,0.72)/(14*sc), mr = 5/sc;
+  const ul = document.getElementById('uflab'); if (ul) ul.innerHTML = SHOW_UF ? STATES.map(st=>`<text x="${st.c[0]}" y="${st.c[1]}" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-family="Lilita One,sans-serif" font-size="${(VB.w>300?15:13)/sc}" paint-order="stroke" stroke="#0b1f3a" stroke-width="${3/sc}" stroke-linejoin="round" opacity=".92">${st.s}</text>`).join('') : '';
+  rg.innerHTML = VB.w>300 && !SHOW_UF ? REG.map(([n,lo,la])=>`<text x="${px(lo)}" y="${py(la)}" text-anchor="middle" fill="#ffffff" fill-opacity=".55" font-family="Lilita One,sans-serif" font-size="${18/sc}" letter-spacing=".12em" stroke="#2f6d2a" stroke-opacity=".5" stroke-width="${2/sc}" paint-order="stroke">${n}</text>`).join('') : '';
+  const E = G && !G.over ? env(G.t) : (G ? env(Math.min(G.t,15)) : null);
+  heat.innerHTML = SUBS.filter(s=>s.f>=0.3).map(sb=>{
+    const lvl = E ? clamp(E.share*sb.f/0.22,0,1) : 0.3;
+    const xs = sb.ses.map(id=>px(SE[id].lon)), ys = sb.ses.map(id=>py(SE[id].lat));
+    const cx = xs.reduce((a,b)=>a+b)/xs.length, cy = ys.reduce((a,b)=>a+b)/ys.length;
+    const r = 24 + Math.max(...xs.map((x,i)=>Math.hypot(x-cx,ys[i]-cy)));
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#gHeat)" opacity="${(0.1+lvl*0.9).toFixed(2)}"/>`;
+  }).join('');
+  let h = '';
+  LNG.forEach(([lo,la,n])=>{ const x=px(lo), y=py(la), r=5/sc; h += `<polygon points="${x},${y-r} ${x+r},${y} ${x},${y+r} ${x-r},${y}" fill="#ff8a2a" stroke="#0b1f3a" stroke-width="${1.6/sc}"><title>Terminal de GNL ${esc(n)}</title></polygon>`; });
+  const showLabels = VB.w <= 240, fs = 11.5/sc;
+  SES.forEach(s=>{
+    const x = px(s.lon), y = py(s.lat), sel = G && G.sel===s.id;
+    const free = G ? G.free[s.id] : s.m, mine = G ? G.projects.filter(p=>p.se===s.id).length : 0;
+    const col = free>=50 ? '#3fc6ff' : '#9aa9b8';
+    h += `<g class="se" data-id="${s.id}" tabindex="0" role="button" aria-label="${esc(s.n)}, ${s.uf}: ${free} MW de margem livre" style="cursor:pointer">`;
+    h += `<title>${esc(s.n)} (${s.uf}) · margem livre ${free} MW · irradiação ${fmt(s.ghi,1)} kWh/m²/dia · vento ${fmt(s.v,1)} m/s${s.gas?' · gás':''}</title>`;
+    h += `<circle cx="${x}" cy="${y}" r="${mr*3.4}" fill="transparent"/>`;
+    if (sel) h += `<circle cx="${x}" cy="${y}" r="${mr*2.6}" fill="rgba(255,207,63,.35)" stroke="#ffcf3f" stroke-width="${mr*0.5}"/>`;
+    h += `<rect x="${x-mr}" y="${y-mr}" width="${mr*2}" height="${mr*2}" rx="${mr*0.3}" transform="rotate(45 ${x} ${y})" fill="${col}" stroke="#0b1f3a" stroke-width="${mr*0.45}"/>`;
+    if (s.gas) h += `<circle cx="${x+mr*1.6}" cy="${y-mr*1.6}" r="${mr*0.65}" fill="#ff8a2a" stroke="#0b1f3a" stroke-width="${mr*0.3}"/>`;
+    if (showLabels || sel || (mine && VB.w<=420)) h += `<text x="${x}" y="${y+mr*3.8}" text-anchor="middle" fill="#fff" font-family="Nunito,sans-serif" font-weight="900" font-size="${fs}" paint-order="stroke" stroke="#0b1f3a" stroke-width="${fs*0.32}" stroke-linejoin="round">${esc(s.n)}${showLabels?` · ${free} MW`:''}</text>`;
+    h += `</g>`;
+  });
+  if (G){
+    G.projects.forEach(p=>{ const s0 = SE[p.se], sl = SLOTS[p.slot % SLOTS.length]; h += `<line x1="${px(s0.lon)}" y1="${py(s0.lat)}" x2="${px(s0.lon)+sl[0]*u}" y2="${py(s0.lat)+sl[1]*u}" stroke="#0b1f3a" stroke-width="1.6" stroke-dasharray="3 2" opacity=".7" vector-effect="non-scaling-stroke"/>`; });
+    const items = G.projects.map(p=>{ const s = SE[p.se], sl = SLOTS[p.slot % SLOTS.length]; return {p, x:px(s.lon)+sl[0]*u, y:py(s.lat)+sl[1]*u}; }).sort((a,b)=>a.y-b.y);
+    items.forEach(({p,x,y})=>{
+      h += `<g class="se" data-id="${p.se}" style="cursor:pointer"><title>${esc(TECH[p.tech].n)} ${p.mw} MW · ${esc(SE[p.se].n)}${isOp(p)?'':' · em obra'}</title><ellipse cx="${x+2*u}" cy="${y+3*u}" rx="${7.5*u}" ry="${3.4*u}" fill="rgba(20,50,15,.3)"/>${spriteFor(p,x-3*u,y-1*u,u,u*sc>3.2)}</g>`;
+    });
+  }
+  g.innerHTML = h;
+}
+

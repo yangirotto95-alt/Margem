@@ -1,0 +1,991 @@
+{
+ "SES": [
+  {
+   "id": "gilbues",
+   "n": "Gilbués II",
+   "uf": "PI",
+   "lon": -45.34,
+   "lat": -9.83,
+   "m": 600,
+   "ghi": 6,
+   "v": 7.2,
+   "gas": 0,
+   "pop": 0
+  },
+  {
+   "id": "sjpiaui",
+   "n": "São João do Piauí",
+   "uf": "PI",
+   "lon": -42.25,
+   "lat": -8.36,
+   "m": 450,
+   "ghi": 6.1,
+   "v": 8.8,
+   "gas": 0,
+   "pop": 0
+  },
+  {
+   "id": "juazeiro",
+   "n": "Juazeiro III",
+   "uf": "BA",
+   "lon": -40.5,
+   "lat": -9.43,
+   "m": 300,
+   "ghi": 6.2,
+   "v": 7.9,
+   "gas": 0,
+   "pop": 1
+  },
+  {
+   "id": "bjlapa",
+   "n": "Bom Jesus da Lapa II",
+   "uf": "BA",
+   "lon": -43.42,
+   "lat": -13.25,
+   "m": 500,
+   "ghi": 6.2,
+   "v": 6.8,
+   "gas": 0,
+   "pop": 0
+  },
+  {
+   "id": "igapora",
+   "n": "Igaporã III",
+   "uf": "BA",
+   "lon": -42.7,
+   "lat": -14,
+   "m": 350,
+   "ghi": 6,
+   "v": 9,
+   "gas": 0,
+   "pop": 0
+  },
+  {
+   "id": "ourolandia",
+   "n": "Ourolândia II",
+   "uf": "BA",
+   "lon": -41.07,
+   "lat": -10.96,
+   "m": 400,
+   "ghi": 5.9,
+   "v": 8.9,
+   "gas": 0,
+   "pop": 0
+  },
+  {
+   "id": "morro",
+   "n": "Morro do Chapéu II",
+   "uf": "BA",
+   "lon": -41.15,
+   "lat": -11.55,
+   "m": 150,
+   "ghi": 5.8,
+   "v": 9.3,
+   "gas": 0,
+   "pop": 0
+  },
+  {
+   "id": "camacari",
+   "n": "Camaçari IV",
+   "uf": "BA",
+   "lon": -38.32,
+   "lat": -12.7,
+   "m": 300,
+   "ghi": 5.5,
+   "v": 6.2,
+   "gas": 1,
+   "pop": 2,
+   "pipe": "Malha Nordeste + terminal de GNL da Bahia"
+  },
+  {
+   "id": "milagres",
+   "n": "Milagres",
+   "uf": "CE",
+   "lon": -38.94,
+   "lat": -7.3,
+   "m": 250,
+   "ghi": 6,
+   "v": 7.4,
+   "gas": 0,
+   "pop": 0
+  },
+  {
+   "id": "quixada",
+   "n": "Quixadá",
+   "uf": "CE",
+   "lon": -39.02,
+   "lat": -4.97,
+   "m": 120,
+   "ghi": 5.9,
+   "v": 7.9,
+   "gas": 0,
+   "pop": 0
+  },
+  {
+   "id": "pecem",
+   "n": "Pecém II",
+   "uf": "CE",
+   "lon": -38.85,
+   "lat": -3.55,
+   "m": 200,
+   "ghi": 5.6,
+   "v": 8.6,
+   "gas": 1,
+   "pop": 2,
+   "pipe": "Gasfor + terminal de GNL do Pecém"
+  },
+  {
+   "id": "acu",
+   "n": "Açu III",
+   "uf": "RN",
+   "lon": -36.9,
+   "lat": -5.58,
+   "m": 180,
+   "ghi": 5.9,
+   "v": 9.4,
+   "gas": 1,
+   "pop": 0,
+   "pipe": "Nordestão (UPGN de Guamaré)"
+  },
+  {
+   "id": "campina",
+   "n": "Campina Grande III",
+   "uf": "PB",
+   "lon": -35.88,
+   "lat": -7.23,
+   "m": 0,
+   "ghi": 5.6,
+   "v": 7.2,
+   "gas": 1,
+   "pop": 2,
+   "pipe": "Nordestão"
+  },
+  {
+   "id": "suape",
+   "n": "Suape III",
+   "uf": "PE",
+   "lon": -35,
+   "lat": -8.39,
+   "m": 0,
+   "ghi": 5.5,
+   "v": 7,
+   "gas": 1,
+   "pop": 2,
+   "pipe": "Malha Nordeste"
+  },
+  {
+   "id": "garanhuns",
+   "n": "Garanhuns II",
+   "uf": "PE",
+   "lon": -36.49,
+   "lat": -8.89,
+   "m": 90,
+   "ghi": 5.5,
+   "v": 8.1,
+   "gas": 0,
+   "pop": 1
+  },
+  {
+   "id": "janauba",
+   "n": "Janaúba 3",
+   "uf": "MG",
+   "lon": -43.3,
+   "lat": -15.8,
+   "m": 450,
+   "ghi": 6.1,
+   "v": 6.6,
+   "gas": 0,
+   "pop": 0
+  },
+  {
+   "id": "pirapora",
+   "n": "Pirapora 2",
+   "uf": "MG",
+   "lon": -44.94,
+   "lat": -17.35,
+   "m": 300,
+   "ghi": 6,
+   "v": 6.2,
+   "gas": 0,
+   "pop": 0
+  },
+  {
+   "id": "mclaros",
+   "n": "Montes Claros 2",
+   "uf": "MG",
+   "lon": -43.86,
+   "lat": -16.73,
+   "m": 160,
+   "ghi": 5.9,
+   "v": 6.6,
+   "gas": 0,
+   "pop": 1
+  },
+  {
+   "id": "araraquara",
+   "n": "Araraquara 2",
+   "uf": "SP",
+   "lon": -48.18,
+   "lat": -21.79,
+   "m": 350,
+   "ghi": 5.3,
+   "v": 5.6,
+   "gas": 1,
+   "pop": 1,
+   "pipe": "Gasbol"
+  },
+  {
+   "id": "assis",
+   "n": "Assis",
+   "uf": "SP",
+   "lon": -50.41,
+   "lat": -22.66,
+   "m": 180,
+   "ghi": 5.3,
+   "v": 5.6,
+   "gas": 0,
+   "pop": 0
+  },
+  {
+   "id": "rioverde",
+   "n": "Rio Verde Norte",
+   "uf": "GO",
+   "lon": -50.9,
+   "lat": -17.8,
+   "m": 220,
+   "ghi": 5.6,
+   "v": 5.8,
+   "gas": 0,
+   "pop": 0
+  },
+  {
+   "id": "fdias",
+   "n": "Fernão Dias",
+   "uf": "SP",
+   "lon": -46.6,
+   "lat": -23.2,
+   "m": 250,
+   "ghi": 5,
+   "v": 5.2,
+   "gas": 1,
+   "pop": 2,
+   "pipe": "Gasbol"
+  },
+  {
+   "id": "cpaulista",
+   "n": "Cachoeira Paulista",
+   "uf": "SP",
+   "lon": -45,
+   "lat": -22.66,
+   "m": 200,
+   "ghi": 5,
+   "v": 5.3,
+   "gas": 1,
+   "pop": 1,
+   "pipe": "Gasoduto Rio–São Paulo"
+  },
+  {
+   "id": "macae",
+   "n": "Macaé",
+   "uf": "RJ",
+   "lon": -41.78,
+   "lat": -22.37,
+   "m": 400,
+   "ghi": 5.2,
+   "v": 6.3,
+   "gas": 1,
+   "pop": 1,
+   "pipe": "Cabiúnas · gás do pré-sal"
+  },
+  {
+   "id": "areia",
+   "n": "Areia",
+   "uf": "PR",
+   "lon": -51.9,
+   "lat": -25.9,
+   "m": 200,
+   "ghi": 4.8,
+   "v": 6.2,
+   "gas": 0,
+   "pop": 0
+  },
+  {
+   "id": "blumenau",
+   "n": "Blumenau",
+   "uf": "SC",
+   "lon": -49.07,
+   "lat": -26.9,
+   "m": 150,
+   "ghi": 4.5,
+   "v": 6,
+   "gas": 1,
+   "pop": 2,
+   "pipe": "Gasbol (trecho Sul)"
+  },
+  {
+   "id": "gravatai",
+   "n": "Gravataí",
+   "uf": "RS",
+   "lon": -50.99,
+   "lat": -29.94,
+   "m": 0,
+   "ghi": 4.7,
+   "v": 7.4,
+   "gas": 1,
+   "pop": 2,
+   "pipe": "Gasbol (trecho Sul)"
+  },
+  {
+   "id": "miracema",
+   "n": "Miracema",
+   "uf": "TO",
+   "lon": -48.39,
+   "lat": -9.56,
+   "m": 280,
+   "ghi": 5.6,
+   "v": 5.6,
+   "gas": 0,
+   "pop": 0
+  },
+  {
+   "id": "imperatriz",
+   "n": "Imperatriz",
+   "uf": "MA",
+   "lon": -47.47,
+   "lat": -5.53,
+   "m": 240,
+   "ghi": 5.5,
+   "v": 5.4,
+   "gas": 0,
+   "pop": 1
+  },
+  {
+   "id": "satlopes",
+   "n": "Santo Antônio dos Lopes",
+   "uf": "MA",
+   "lon": -44.37,
+   "lat": -4.87,
+   "m": 250,
+   "ghi": 5.6,
+   "v": 6,
+   "gas": 1,
+   "pop": 0,
+   "pipe": "Gás onshore da Bacia do Parnaíba"
+  },
+  {
+   "id": "tucurui",
+   "n": "Tucuruí",
+   "uf": "PA",
+   "lon": -49.67,
+   "lat": -3.77,
+   "m": 150,
+   "ghi": 5.2,
+   "v": 4.9,
+   "gas": 0,
+   "pop": 0
+  },
+  {
+   "id": "pvelho",
+   "n": "Coletora Porto Velho",
+   "uf": "RO",
+   "lon": -63.9,
+   "lat": -8.76,
+   "m": 0,
+   "ghi": 4.9,
+   "v": 4.5,
+   "gas": 0,
+   "pop": 1
+  }
+ ],
+ "SUBS": [
+  {
+   "id": "pisf",
+   "n": "Piauí–S. Francisco",
+   "f": 1.1,
+   "ne": 1,
+   "ses": [
+    "gilbues",
+    "sjpiaui",
+    "juazeiro"
+   ]
+  },
+  {
+   "id": "bac",
+   "n": "Bahia Central",
+   "f": 1,
+   "ne": 1,
+   "ses": [
+    "ourolandia",
+    "morro",
+    "bjlapa",
+    "igapora"
+   ]
+  },
+  {
+   "id": "rec",
+   "n": "Recôncavo",
+   "f": 0.7,
+   "ne": 1,
+   "ses": [
+    "camacari"
+   ]
+  },
+  {
+   "id": "ce",
+   "n": "Ceará",
+   "f": 1.15,
+   "ne": 1,
+   "ses": [
+    "milagres",
+    "quixada",
+    "pecem"
+   ]
+  },
+  {
+   "id": "lne",
+   "n": "Leste do NE",
+   "f": 1.2,
+   "ne": 1,
+   "ses": [
+    "acu",
+    "campina",
+    "suape",
+    "garanhuns"
+   ]
+  },
+  {
+   "id": "nmg",
+   "n": "Norte de Minas",
+   "f": 0.6,
+   "ne": 0.5,
+   "ses": [
+    "janauba",
+    "pirapora",
+    "mclaros"
+   ]
+  },
+  {
+   "id": "nor",
+   "n": "TO–MA–PA",
+   "f": 0.3,
+   "ne": 0,
+   "ses": [
+    "miracema",
+    "imperatriz",
+    "satlopes",
+    "tucurui"
+   ]
+  },
+  {
+   "id": "spi",
+   "n": "Interior SP–GO",
+   "f": 0.1,
+   "ne": 0,
+   "ses": [
+    "araraquara",
+    "assis",
+    "rioverde"
+   ]
+  },
+  {
+   "id": "spv",
+   "n": "Grande SP–Vale",
+   "f": 0.05,
+   "ne": 0,
+   "ses": [
+    "fdias",
+    "cpaulista"
+   ]
+  },
+  {
+   "id": "rj",
+   "n": "Norte Fluminense",
+   "f": 0.05,
+   "ne": 0,
+   "ses": [
+    "macae"
+   ]
+  },
+  {
+   "id": "sul",
+   "n": "Sul",
+   "f": 0.15,
+   "ne": 0,
+   "ses": [
+    "areia",
+    "blumenau",
+    "gravatai"
+   ]
+  },
+  {
+   "id": "ro",
+   "n": "Rondônia",
+   "f": 0.1,
+   "ne": 0,
+   "ses": [
+    "pvelho"
+   ]
+  }
+ ],
+ "LV": [
+  {
+   "n": "Normal",
+   "goal": 2500,
+   "cash": 1000,
+   "lg": 1,
+   "cut": [
+    0.08,
+    0.2
+   ],
+   "showNpv": true,
+   "mult": 1,
+   "d": "Meta de 2,5 GW em operação. VPL de cada carta visível."
+  },
+  {
+   "n": "Difícil",
+   "goal": 3500,
+   "cash": 900,
+   "lg": 1.12,
+   "cut": [
+    0.12,
+    0.24
+   ],
+   "showNpv": true,
+   "mult": 1.5,
+   "d": "Meta de 3,5 GW. O pato fica gordo mais rápido e os rivais apertam o LRCAP."
+  },
+  {
+   "n": "Brutal",
+   "goal": 4500,
+   "cash": 800,
+   "lg": 1.25,
+   "cut": [
+    0.16,
+    0.28
+   ],
+   "showNpv": false,
+   "mult": 2.2,
+   "d": "Meta de 4,5 GW. Sem VPL nas cartas: você é o analista."
+  }
+ ],
+ "LR": {
+  "2027": {
+   "type": "bess",
+   "d": 1200
+  },
+  "2028": {
+   "type": "gas",
+   "d": 1500
+  },
+  "2029": {
+   "type": "bess",
+   "d": 1500
+  },
+  "2030": {
+   "type": "gas",
+   "d": 1500
+  },
+  "2031": {
+   "type": "bess",
+   "d": 1800
+  },
+  "2032": {
+   "type": "gas",
+   "d": 1800
+  },
+  "2033": {
+   "type": "bess",
+   "d": 2000
+  },
+  "2034": {
+   "type": "gas",
+   "d": 1800
+  }
+ },
+ "TETO": {
+  "bess": 1580,
+  "gas": 2500
+ },
+ "TIER_COST": [
+  1,
+  2,
+  3,
+  3
+ ],
+ "TREE": [
+  {
+   "k": "d",
+   "n": "Desenvolvimento",
+   "tiers": [
+    [
+     {
+      "id": "d1a",
+      "n": "Caçador de irradiação",
+      "e": "+1 carta solar por semestre e +5% de geração solar"
+     },
+     {
+      "id": "d1b",
+      "n": "Caçador de vento",
+      "e": "+1 carta eólica por semestre e +5% de geração eólica"
+     }
+    ],
+    [
+     {
+      "id": "d2a",
+      "n": "Engenharia de conexão",
+      "e": "+25% de margem em todas as barras"
+     },
+     {
+      "id": "d2b",
+      "n": "Mestre da hibridização",
+      "e": "Hibridizar custa 40% menos e não gasta ação"
+     }
+    ],
+    [
+     {
+      "id": "d3a",
+      "n": "Canteiro paralelo",
+      "e": "+1 ação por semestre"
+     },
+     {
+      "id": "d3b",
+      "n": "Obra enxuta",
+      "e": "Obras 1 semestre mais curtas"
+     }
+    ],
+    [
+     {
+      "id": "d4a",
+      "n": "Repotenciação total",
+      "e": "Melhorias de geração rendem 50% mais"
+     },
+     {
+      "id": "d4b",
+      "n": "Pipeline premium",
+      "e": "+1 carta por semestre e CAPEX 10% menor"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "m",
+   "n": "Mercado e regulação",
+   "tiers": [
+    [
+     {
+      "id": "m1a",
+      "n": "Mesa de comercialização",
+      "e": "PPAs das cartas +R$ 15/MWh"
+     },
+     {
+      "id": "m1b",
+      "n": "Trader de PLD",
+      "e": "Receita merchant de baterias e térmicas +25%"
+     }
+    ],
+    [
+     {
+      "id": "m2a",
+      "n": "Sinal locacional",
+      "e": "Lances no LRCAP 8% mais competitivos"
+     },
+     {
+      "id": "m2b",
+      "n": "Leitura do ONS",
+      "e": "Você vê o evento do próximo semestre antes"
+     }
+    ],
+    [
+     {
+      "id": "m3a",
+      "n": "Serviços ancilares",
+      "e": "Baterias +R$ 100 mil/MW.ano"
+     },
+     {
+      "id": "m3b",
+      "n": "Contratos de potência",
+      "e": "+10% no preço de cada LRCAP vencido"
+     }
+    ],
+    [
+     {
+      "id": "m4a",
+      "n": "Créditos de carbono",
+      "e": "Solar e eólica +R$ 25/MWh a partir de 2030"
+     },
+     {
+      "id": "m4b",
+      "n": "Gás competitivo",
+      "e": "Custo fixo das térmicas 25% menor"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "c",
+   "n": "Capital",
+   "tiers": [
+    [
+     {
+      "id": "c1a",
+      "n": "Debênture incentivada",
+      "e": "Serviço da dívida 15% menor"
+     },
+     {
+      "id": "c1b",
+      "n": "BNDES/Finame",
+      "e": "CAPEX 8% menor"
+     }
+    ],
+    [
+     {
+      "id": "c2a",
+      "n": "Green bond",
+      "e": "+R$ 20 mi por semestre enquanto emitir menos de 1,5 Mt CO₂/ano"
+     },
+     {
+      "id": "c2b",
+      "n": "Project finance 82%",
+      "e": "Equity de cada projeto cai de 25% para 18%"
+     }
+    ],
+    [
+     {
+      "id": "c3a",
+      "n": "Hedge cambial",
+      "e": "Imune a choques de câmbio"
+     },
+     {
+      "id": "c3b",
+      "n": "Seguro de engenharia",
+      "e": "Imune a atrasos e embargos de obra"
+     }
+    ],
+    [
+     {
+      "id": "c4a",
+      "n": "Sócio estratégico",
+      "e": "Aporte de R$ 1,2 bi agora"
+     },
+     {
+      "id": "c4b",
+      "n": "IPO no Novo Mercado",
+      "e": "Pontuação final ×1,2"
+     }
+    ]
+   ]
+  }
+ ],
+ "TECH": {
+  "solar": {
+   "n": "Solar FV",
+   "cap": [
+    2.8,
+    3.7
+   ],
+   "om": 0.05,
+   "life": 30,
+   "dy": 20,
+   "r": 0.06,
+   "build": 2,
+   "fc": "s=>s.ghi*0.047"
+  },
+  "wind": {
+   "n": "Eólica",
+   "cap": [
+    4.8,
+    6.2
+   ],
+   "om": 0.11,
+   "life": 25,
+   "dy": 20,
+   "r": 0.06,
+   "build": 3,
+   "fc": "s=>clamp(0.1*s.v-0.42,0.12,0.56)"
+  },
+  "bess": {
+   "n": "Bateria 4 h",
+   "cap": [
+    5,
+    6
+   ],
+   "om": 0.3,
+   "life": 20,
+   "dy": 15,
+   "r": 0.075,
+   "build": 2,
+   "fc": null
+  },
+  "gas": {
+   "n": "Térmica a gás",
+   "cap": [
+    3.7,
+    4.5
+   ],
+   "om": 1.2,
+   "life": 25,
+   "dy": 15,
+   "r": 0.075,
+   "build": 3,
+   "fc": null
+  }
+ },
+ "UPS": {
+  "solar": [
+   {
+    "k": "hyb",
+    "n": "Hibridizar com bateria",
+    "d": "Bateria de 50% da potência no mesmo ponto de conexão, sem usar margem. Carrega o que seria vertido.",
+    "capex": "p=>0.5*p.mw*5.4",
+    "hyb": true
+   },
+   {
+    "k": "trk",
+    "n": "Tracker + módulo bifacial",
+    "d": "+12% de geração.",
+    "capex": "p=>p.mw*0.35"
+   }
+  ],
+  "wind": [
+   {
+    "k": "hys",
+    "n": "Hibridizar com solar",
+    "d": "Solar de 60% da potência na mesma conexão. Gera de dia, quando o vento do NE cai.",
+    "capex": "p=>0.6*p.mw*3.3",
+    "hyb": true
+   },
+   {
+    "k": "rep",
+    "n": "Repowering",
+    "d": "Rotores maiores: +10% de fator de capacidade.",
+    "capex": "p=>p.mw*0.9"
+   }
+  ],
+  "bess": [
+   {
+    "k": "h6",
+    "n": "Augmentation para 6 h",
+    "d": "+50% de energia: mais arbitragem e mais potência firme na ponta.",
+    "capex": "p=>p.mw*1.6"
+   },
+   {
+    "k": "gf",
+    "n": "Inversor grid-forming",
+    "d": "Presta serviços ancilares: +R$ 120 mil/MW.ano.",
+    "capex": "p=>p.mw*0.25"
+   }
+  ],
+  "gas": [
+   {
+    "k": "cc",
+    "n": "Fechar ciclo combinado",
+    "d": "Turbina a vapor: CO₂ 38% menor e custo variável menor.",
+    "capex": "p=>p.mw*1.6"
+   },
+   {
+    "k": "bio",
+    "n": "Blend biometano/H₂",
+    "d": "CO₂ 20% menor; custo fixo +R$ 50 mil/MW.ano.",
+    "capex": "p=>p.mw*0.3"
+   }
+  ]
+ },
+ "EVENTS": [
+  {
+   "k": "lt",
+   "w": 1.1,
+   "once": false,
+   "t": "Nova LT de 500 kV liga o Nordeste ao Sudeste: +2 GW de exportação.",
+   "cond": "",
+   "a": "()=>{G.expAdd+=2;}"
+  },
+  {
+   "k": "ltdelay",
+   "w": 0.8,
+   "once": false,
+   "t": "Leilão de transmissão atrasa: a capacidade de exportação do NE estaciona.",
+   "cond": "",
+   "a": "()=>{G.expAdd-=1;}"
+  },
+  {
+   "k": "safra",
+   "w": 0.9,
+   "once": true,
+   "t": "Previsão de safra dos ventos recorde no 2º semestre: mais geração e mais vertimento.",
+   "cond": "()=>G.t%2===0",
+   "a": "()=>{G.windBoost=1;}"
+  },
+  {
+   "k": "seca",
+   "w": 0.8,
+   "once": false,
+   "t": "Seca no Sudeste: reservatórios baixos e margem de reserva −2 GW por um ano.",
+   "cond": "",
+   "a": "()=>{G.drought=2; G.droughtLeft=2;}"
+  },
+  {
+   "k": "fx",
+   "w": 0.8,
+   "once": false,
+   "t": "Câmbio dispara: CAPEX 12% maior por um semestre (sem hedge).",
+   "cond": "",
+   "a": "()=>{G.fx=1;}"
+  },
+  {
+   "k": "cell",
+   "w": 0.9,
+   "once": false,
+   "t": "Preço das células LFP cai 8%: baterias novas mais baratas.",
+   "cond": "",
+   "a": "()=>{G.cellDisc*=0.92;}"
+  },
+  {
+   "k": "dc",
+   "w": 0.7,
+   "once": false,
+   "t": "Data center de 500 MW anunciado no Pecém: +0,5 GW de carga no NE e +100 MW de margem.",
+   "cond": "",
+   "a": "()=>{G.loadAdd+=0.5; G.free.pecem+=100;}"
+  },
+  {
+   "k": "anc",
+   "w": 0.5,
+   "once": true,
+   "t": "Aneel regulamenta serviços ancilares por armazenamento: baterias +R$ 50 mil/MW.ano.",
+   "cond": "()=>G.ancAdd===0",
+   "a": "()=>{G.ancAdd=0.05;}"
+  },
+  {
+   "k": "acl",
+   "w": 0.6,
+   "once": false,
+   "t": "Abertura do mercado livre para a baixa tensão: PPAs novos +R$ 10/MWh.",
+   "cond": "",
+   "a": "()=>{G.ppaAdd+=10;}"
+  },
+  {
+   "k": "sbce",
+   "w": 0.9,
+   "once": true,
+   "t": "SBCE: preço do carbono sobe R$ 30/t.",
+   "cond": "()=>G.t>=5",
+   "a": "()=>{G.carbon+=30;}"
+  },
+  {
+   "k": "acao",
+   "w": 1.4,
+   "once": false,
+   "t": "Ação civil pública contra emissões de térmica: operação restrita por um semestre.",
+   "cond": "()=>ops().some(p=>p.tech==='gas'&&SE[p.se].pop>=1)",
+   "a": "()=>{ const c=ops().filter(p=>p.tech==='gas'&&SE[p.se].pop>=1).sort((a,b)=>SE[b.se].pop-SE[a.se].pop)[0]; c.embargo=1; return ` Afetada: ${SE[c.se].n}.`; }"
+  },
+  {
+   "k": "atraso",
+   "w": 1,
+   "once": false,
+   "t": "Atraso na entrega de transformadores: uma obra sua atrasa 1 semestre.",
+   "cond": "()=>G.projects.some(p=>!isOp(p))",
+   "a": "()=>{ if (has('c3b')) return ' Seu seguro de engenharia cobriu: sem atraso.'; const c=pick(G.projects.filter(p=>!isOp(p))); c.left++; c.cod++; return ` Afetada: ${SE[c.se].n}.`; }"
+  }
+ ]
+}
