@@ -13,6 +13,11 @@ Jogo de estratégia sobre investir em geração e armazenamento no setor elétri
 | `npm run build` | Gera `dist/margem-artifact.html` (arquivo único para o claude.ai) |
 | `npm run planilha` | Regenera a planilha mestre a partir do código |
 | `npm run equilibrio` | Robô joga partidas e mede a dificuldade de cada nível |
+| `npm run og` | Regera `og.png`, a imagem de prévia do link (LinkedIn, WhatsApp) |
+
+## Publicação
+
+O jogo é servido pelo GitHub Pages direto do branch `main`, em https://yangirotto95-alt.github.io/margem/. As tags Open Graph no `index.html` apontam para esse endereço; se o repositório mudar de nome, atualize `og:url` e `og:image`. Para conferir a prévia antes do post, cole o link no [Post Inspector do LinkedIn](https://www.linkedin.com/post-inspector/).
 
 Para a planilha e o robô, uma vez só:
 

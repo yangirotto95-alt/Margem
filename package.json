@@ -7,6 +7,7 @@
     "dev": "npx --yes serve -l 3000 .",
     "build": "node tools/build.mjs",
     "planilha": "node tools/planilha/dump.mjs && node tools/py.mjs tools/planilha/build.py",
-    "equilibrio": "node tools/py.mjs tools/equilibrio.py"
+    "equilibrio": "node tools/py.mjs tools/equilibrio.py",
+    "og": "node tools/og/gerar.mjs"
   }
 }
