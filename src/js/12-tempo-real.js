@@ -43,7 +43,7 @@ function semesterEnd(){
   dealCards();
   if (G.t<15){ const r1 = riskAhead(1); if (r1.risk>=100) lines.unshift(`⚠ Apagão previsto para o fim deste semestre (reserva ${fmt(r1.RM,1)} GW). Veja o alerta abaixo.`); }
   G.report = {title:`Relatório do ${semName(G.t-1)}`, lines};
-  G.plan = true; // fase de planejamento: o relógio só volta a correr quando o jogador aperta COMEÇAR
+  G.plan = PLAN_ON; // fase de planejamento (se ligada no menu): o relógio só volta a correr quando o jogador aperta COMEÇAR
   G.flow = null;
   render();
   toast(`${acc>=0?'+':''}${money(acc)}`, `${semName(G.t)} · novas cartas`);

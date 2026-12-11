@@ -13,4 +13,7 @@ const semName = t => `${t%2?'2º':'1º'} sem ${2027+Math.floor(t/2)}`;
 const RM_REDUCED = typeof matchMedia!=='undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 function loadRec(){try{return JSON.parse(localStorage.getItem('margem-v4')||'{}')}catch(e){return {}}}
 function saveRec(r){try{localStorage.setItem('margem-v4',JSON.stringify(r))}catch(e){}}
+// Preferência do jogador: parar o relógio no início de cada semestre (padrão ligado)
+let PLAN_ON = (()=>{try{return localStorage.getItem('margem-plan')!=='0'}catch(e){return true}})();
+function setPlanOn(v){ PLAN_ON = v; try{localStorage.setItem('margem-plan', v?'1':'0')}catch(e){} }
 

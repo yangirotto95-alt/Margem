@@ -55,7 +55,7 @@ JavaScript puro, sem framework e sem bundler. Os módulos em `src/js/` são scri
 ## Decisões de design já tomadas
 
 - Estilo de jogo mobile tipo Clash Royale: painéis fixos, barra de recursos no topo, navegação inferior. Fontes Lilita One + Nunito. Visual único claro, sem tema escuro, por escolha.
-- Cada semestre começa numa fase de planejamento com o relógio parado (escolha do Yan em dez/2026, para dar tempo de analisar gráficos e carteira). Ao apertar COMEÇAR, o semestre corre em tempo real (40 s em 1×): obras andam e as cartas somem no fim. O minigame do LRCAP também pausa o relógio.
+- Cada semestre começa numa fase de planejamento com o relógio parado (escolha do Yan em dez/2026, para dar tempo de analisar gráficos e carteira). Ao apertar COMEÇAR, o semestre corre em tempo real (40 s em 1×): obras andam e as cartas somem no fim. O jogador pode desligar o planejamento no menu (fica salvo em localStorage) e aí o jogo segue direto de um semestre para o outro. O minigame do LRCAP também pausa o relógio.
 - Apagão e vertimento nunca podem surpreender: o medidor mostra a previsão do fim do semestre e a derrota explica a causa parcela por parcela.
 - Cartas aparecem em painel para o jogador pensar (nada de "bolhas" de dinheiro para clicar).
 - Feedback do Yan: técnico demais fica chato. Manter lúdico, com a engenharia no minigame.

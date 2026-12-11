@@ -139,7 +139,7 @@ function lrBox(){
 function oppTab(){
   if (G.over) return `<div class="box"><p>Fim de jogo. Toque em FIM para ver o resultado.</p></div>`;
   const r = G.report;
-  const plan = G.plan ? `<div class="box plan"><span class="ribbon green">Planejamento · relógio parado</span><p class="small" style="margin:0">Leia o relatório, os gráficos em <b>Mercado</b> e a <b>Carteira</b>, e decida com calma. Ao apertar <b>COMEÇAR</b>, o semestre corre: as obras andam e as cartas somem no fim.</p></div>` : '';
+  const plan = G.plan ? `<div class="box plan"><span class="ribbon green">Planejamento · relógio parado</span><p class="small" style="margin:0">Leia o relatório, os gráficos em <b>Mercado</b> e a <b>Carteira</b>, e decida com calma. Ao apertar <b>COMEÇAR</b>, o semestre corre: as obras andam e as cartas somem no fim.</p><p class="xs muted" style="margin:6px 0 0">Prefere sem pausa? Desligue o planejamento no menu ☰.</p></div>` : '';
   return `${plan}${r?`<div class="box report"><span class="ribbon blue">${esc(r.title)}</span><ul>${r.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`:''}
     ${riskAlert()}
     ${has('m2b')?`<div class="box"><span class="ribbon purple">Leitura do ONS</span><p class="small" style="margin:0">Próximo semestre: ${esc(EVENTS.find(e=>e.k===G.nextEvent).t)}</p></div>`:''}
@@ -249,11 +249,11 @@ function startModal(){
 }
 function menuModal(){
   return `<div class="overlay"><div class="modal" style="width:min(380px,100%)"><button class="closex" id="mclose" aria-label="Fechar">✕</button><h2>Menu</h2>
-    <div style="display:grid;gap:12px"><button class="btn ${AU.music?'green':'gray'}" id="mmus">Música: ${AU.music?'ligada':'desligada'}</button><button class="btn ${AU.sfx?'green':'gray'}" id="msfx">Efeitos: ${AU.sfx?'ligados':'desligados'}</button><button class="btn blue" id="mrules">Como jogar</button><button class="btn yellow" id="mnew">Nova partida</button><button class="btn red" id="mquit">Sair para o início</button></div></div></div>`;
+    <div style="display:grid;gap:12px"><button class="btn ${AU.music?'green':'gray'}" id="mmus">Música: ${AU.music?'ligada':'desligada'}</button><button class="btn ${AU.sfx?'green':'gray'}" id="msfx">Efeitos: ${AU.sfx?'ligados':'desligados'}</button><button class="btn ${PLAN_ON?'green':'gray'}" id="mplan">Planejamento: ${PLAN_ON?'ligado':'desligado'}</button><p class="xs" style="margin:-6px 2px 0;color:#fff;text-shadow:0 1px 0 var(--ink)">${PLAN_ON?'O relógio para no início de cada semestre até você apertar COMEÇAR.':'O jogo passa direto para o próximo semestre, sem parar.'}</p><button class="btn blue" id="mrules">Como jogar</button><button class="btn yellow" id="mnew">Nova partida</button><button class="btn red" id="mquit">Sair para o início</button></div></div></div>`;
 }
 function rulesModal(){
   return `<div class="overlay"><div class="modal"><button class="closex" id="mclose" aria-label="Fechar">✕</button><h2>Como jogar</h2><div class="box"><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:6px">
-    <li><b>Planejamento:</b> cada semestre começa com o relógio parado. Analise e decida; ao apertar <b>COMEÇAR</b>, o tempo corre até o fim do semestre.</li>
+    <li><b>Planejamento:</b> cada semestre começa com o relógio parado. Analise e decida; ao apertar <b>COMEÇAR</b>, o tempo corre até o fim do semestre. Dá para desligar no menu.</li>
     <li><b>2 ações ${mini('drop')} por semestre:</b> investir numa carta, melhorar um ativo ou vender 49% de um ativo operando.</li>
     <li><b>Cartas</b> mostram o recurso do local (sol, vento, gás), CAPEX, seu equity e o VPL. Somem no fim do semestre.</li>
     <li><b>Talentos ${mini('gem')}:</b> em cada nível, escolha um de dois. O outro fica bloqueado.</li>
@@ -338,6 +338,7 @@ function bindModal(){
   if ($('mclose')) $('mclose').onclick = ()=>{ G.modal=null; render(); };
   if ($('mmus')) $('mmus').onclick = ()=>{ auInit(); setMusic(!AU.music); render(); };
   if ($('msfx')) $('msfx').onclick = ()=>{ auInit(); setSfx(!AU.sfx); sfx('click'); render(); };
+  if ($('mplan')) $('mplan').onclick = ()=>{ setPlanOn(!PLAN_ON); if (!PLAN_ON && G && G.plan){ G.plan = false; if (!G.speed) G.speed = 1; } render(); };
   if ($('mrules')) $('mrules').onclick = ()=>{ G.modal={type:'rules'}; render(); };
   if ($('mnew')) $('mnew').onclick = ()=>{ newGame(); };
   if ($('mquit')) $('mquit').onclick = ()=>{ G=null; render(); zoomTo(null); };
