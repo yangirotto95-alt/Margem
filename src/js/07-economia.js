@@ -47,6 +47,15 @@ function assetValue(p, E, opts={}){
   const wait = opts.fresh ? p.left/2 : Math.max(0,p.left)/2;
   return v*p.share/Math.pow(1.10,wait);
 }
+// Energia entregue no semestre por fonte (GWh), sem descontar a participação vendida
+function genSem(p, E, on){
+  const g = {solar:0, wind:0, bess:0, gas:0};
+  if (p.tech==='solar'||p.tech==='wind'){ const loss=lossOf(p,E); g[p.tech] += p.mw*p.fc*4380*(1-loss)/1000; if (p.hs) g.solar += p.hs*SE[p.se].ghi*0.047*4380*(1-loss)/1000; }
+  if (p.tech==='bess') g.bess += p.mw*365/2*(p.ups.h6?6:4)*0.85/1000;
+  if (p.hb) g.bess += p.hb*365/2*4*0.85/1000;
+  if (p.tech==='gas') g.gas += p.mw*(on?1000:Math.min(1500, 1500*clamp((E.pldPeak-(p.ups.cc?380:520))/600,0,1)))/1000;
+  return g;
+}
 function semFlows(t){
   const E = env(t); const out = {rev:0, cost:0, net:0, byTech:{solar:0,wind:0,bess:0,gas:0}, gen:{solar:0,wind:0,bess:0,gas:0}};
   ops().forEach(p=>{
@@ -54,10 +63,7 @@ function semFlows(t){
     const f = yearFlows(p,E,on);
     const net = (f.net0 - f.ds)*p.share/2;
     out.rev += f.rev*p.share/2; out.cost += (f.om+f.tax+f.carbon+f.ds)*p.share/2; out.net += net; out.byTech[p.tech] += net;
-    if (p.tech==='solar'||p.tech==='wind'){ const loss=lossOf(p,E); out.gen[p.tech] += p.mw*p.fc*4380*(1-loss)/1000; if (p.hs) out.gen.solar += p.hs*SE[p.se].ghi*0.047*4380*(1-loss)/1000; }
-    if (p.tech==='bess') out.gen.bess += p.mw*365/2*(p.ups.h6?6:4)*0.85/1000;
-    if (p.hb) out.gen.bess += p.hb*365/2*4*0.85/1000;
-    if (p.tech==='gas') out.gen.gas += p.mw*(on?1000:Math.min(1500, 1500*clamp((E.pldPeak-(p.ups.cc?380:520))/600,0,1)))/1000;
+    const g = genSem(p,E,on); for (const k in g) out.gen[k] += g[k];
   });
   if (has('c2a') && emissions()<1.5) out.net += 20;
   return out;

@@ -1,8 +1,9 @@
 // Painéis, abas, modais e renderização
 // ===================== Interface =====================
 let PANEL_OPEN = true;
-const TABS = [['opp','Investir','cards'],['local','Local','pin'],['adv','',''],['tal','Talentos','tree'],['mkt','Mercado','chart']];
-const TITLES = {opp:'Investir', local:'Local', tal:'Talentos', mkt:'Mercado'};
+const TABS = [['opp','Investir','cards'],['local','Carteira','case'],['adv','',''],['tal','Talentos','tree'],['mkt','Mercado','chart']];
+const TITLES = {opp:'Investir', local:'Carteira', tal:'Talentos', mkt:'Mercado'};
+let CSORT = 'value';
 function openTab(k){ TAB = k; PANEL_OPEN = true; renderSide(); renderNav(); }
 function renderTop(){
   const sh = document.getElementById('shield'), rs = document.getElementById('res'), mt = document.getElementById('meters');
@@ -21,9 +22,34 @@ function renderTop(){
   const bar = (ic,bg,pct,col,label,val,sub,extra='') => `<div class="mtr"><div class="ic" style="background:${bg}">${ic}</div><div class="bar">${extra}<i style="width:${clamp(pct,0,100)}%;background:${col}"></i><span><b class="disp" style="font-weight:400">${label}</b><em>${val}</em></span></div><div class="sub">${sub}</div></div>`;
   mt.innerHTML =
     bar(IC.spill,'linear-gradient(#ff8a6b,#e0402a)',M.curt,'linear-gradient(#ff8a6b,#e0402a)','Vertimento',`${fmt(M.share*100,1)}%`,'moratória em 22%') +
-    bar(IC.bolt,'linear-gradient(#ffe36b,#f0a400)',M.risk,'linear-gradient(#ffd23f,#ff7a1a)','Apagão',`${fmt(M.risk)}%`,`reserva ${M.RM>=0?'+':''}${fmt(M.RM,1)} GW`) +
+    riskBar(bar, M) +
     bar(IC.cloud,'linear-gradient(#b6c2cf,#6d7c8d)',em/1.5*100,'linear-gradient(#b6c2cf,#6d7c8d)','CO₂',`${fmt(em,2)} Mt`,em>1.5?'alerta ESG!':'limite 1,5 Mt/ano') +
     bar(IC.fleet,'linear-gradient(#7af0a0,#1ea85a)',mw/L.goal*100,'linear-gradient(#8be25a,#43a51e)','Frota',`${fmt(mw/1000,2)}/${fmt(L.goal/1000,1)} GW`,bmw?`+${fmt(bmw)} MW em obra`:'em operação',`<s style="width:${clamp((mw+bmw)/L.goal*100,0,100)}%"></s>`);
+}
+// Medidor de apagão com a projeção para o fim do semestre (faixa clara) e alerta quando passa de 100%
+function riskBar(bar, M){
+  const r1 = G.t<15 ? riskAhead(1) : null, hot = r1 && r1.risk>=100, warm = r1 && r1.risk>=85;
+  const mon = G.t%2 ? 'dez' : 'jun';
+  const sub = r1 ? `${hot?'⚠ ':''}em ${mon} vai a ${fmt(r1.risk)}%` : `reserva ${M.RM>=0?'+':''}${fmt(M.RM,1)} GW`;
+  const h = bar(IC.bolt,'linear-gradient(#ffe36b,#f0a400)',M.risk,'linear-gradient(#ffd23f,#ff7a1a)','Apagão',`${fmt(M.risk)}%`,sub, r1?`<s class="proj" style="width:${clamp(r1.risk,0,100)}%"></s>`:'');
+  return hot ? h.replace('<div class="mtr">','<div class="mtr hot">') : warm ? h.replace('<div class="mtr">','<div class="mtr warm">') : h;
+}
+// Caixa de alerta do ONS na aba Investir
+function riskAlert(){
+  if (G.over || G.t>=15) return '';
+  const r1 = riskAhead(1), r2 = G.t<14 ? riskAhead(2) : null;
+  const when = n => semName(G.t+n-1).replace(/^(1º|2º) sem/, m=>m.startsWith('1')?'jun':'dez');
+  if (r1.risk>=100){
+    const mw = bessNeeded(r1.RM);
+    return `<div class="box alert"><span class="ribbon red">Alerta do ONS</span><p class="small" style="margin:0 0 4px"><b>Apagão em ${when(1)} se nada mudar.</b> A reserva vai a ${fmt(r1.RM,1)} GW e o limite é −5 GW. Faltam uns <b>${fmt(mw)} MW</b> de bateria na ponta.</p>
+      <p class="xs muted" style="margin:0">Obra nova não fica pronta a tempo. Ações que valem já: <b>hibridizar</b> uma solar com bateria ou fazer <b>augmentation</b> numa bateria (aba Carteira).</p></div>`;
+  }
+  if (r2 && r2.risk>=100){
+    const mw = bessNeeded(r2.RM);
+    return `<div class="box alert warm"><span class="ribbon">Aviso do ONS</span><p class="small" style="margin:0 0 4px">Em ${when(2)} o risco de apagão chega a <b>${fmt(r2.risk)}%</b>: a carga cresce ${fmt(1.15*LV[LVL].lg,2)} GW por semestre. Faltam uns <b>${fmt(mw)} MW</b> de bateria.</p>
+      <p class="xs muted" style="margin:0">Bateria leva 2 semestres de obra e térmica 3: invista agora para ficar pronta.</p></div>`;
+  }
+  return '';
 }
 function renderNav(){
   const nav = document.getElementById('nav');
@@ -36,7 +62,8 @@ function renderNav(){
   nav.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
     const k = b.dataset.tab;
     sfx('click');
-    if (PANEL_OPEN && TAB===k){ PANEL_OPEN=false; renderSide(); renderNav(); return; }
+    if (PANEL_OPEN && TAB===k && !(k==='local' && G.sel)){ PANEL_OPEN=false; renderSide(); renderNav(); return; }
+    if (k==='local'){ G.sel = null; drawDyn(); }
     openTab(k);
   });
   const adv = document.getElementById('advance');
@@ -112,16 +139,50 @@ function oppTab(){
   if (G.over) return `<div class="box"><p>Fim de jogo. Toque em FIM para ver o resultado.</p></div>`;
   const r = G.report;
   return `${r?`<div class="box report"><span class="ribbon blue">${esc(r.title)}</span><ul>${r.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`:''}
+    ${riskAlert()}
     ${has('m2b')?`<div class="box"><span class="ribbon purple">Leitura do ONS</span><p class="small" style="margin:0">Próximo semestre: ${esc(EVENTS.find(e=>e.k===G.nextEvent).t)}</p></div>`:''}
     <div class="row" style="justify-content:space-between"><span class="ribbon red" style="margin:0">Cartas somem em <span id="cardTimer">${timeLeft().split(' ')[0]}</span></span><span class="xs" style="color:#fff;text-shadow:0 1px 0 var(--ink)">${G.actions} ação(ões) restante(s)</span></div>
     ${lrBox()}
     ${G.cards.length?G.cards.map(oppCard).join(''):'<div class="empty">Sem cartas neste semestre. Melhore seus ativos ou avance.</div>'}`;
 }
+// Carteira: todos os ativos em lista, com números para decidir melhoria ou venda, e as ações na mesma linha
+function portfolioTab(){
+  if (!G.projects.length) return `<div class="empty">Você ainda não tem ativos. Invista numa carta na aba Investir.<br><br>Toque numa subestação no mapa para ver o local.</div>`;
+  const E = env(Math.min(G.t,15));
+  const rows = G.projects.map(p=>{
+    const on = !!(p.contract && p.contract.yrs>0), f = yearFlows(p,E,on), g = genSem(p,E,on);
+    return {p, gen:(g.solar+g.wind+g.bess+g.gas)*2*p.share, rev:f.rev*p.share, cash:(f.net0-f.ds)*p.share, val:assetValue(p,E), firm:firmMW(p)};
+  });
+  const key = {value:r=>r.val, cash:r=>r.cash, mw:r=>mwOf(r.p), firm:r=>r.firm}[CSORT];
+  rows.sort((a,b)=>key(b)-key(a));
+  const sum = k => rows.reduce((a,r)=>a+r[k],0), opMW = fleetMW(), bMW = buildMW();
+  const upBtn = (p,u)=>{
+    if (p.ups[u.k]) return `<span class="act done">✓ ${esc(u.s||u.n)}</span>`;
+    const c = upgradeCost(p,u)*eqShare(), free = u.hyb && has('d2b');
+    const can = !G.over && G.cash>=c && (free || G.actions>=1);
+    return `<button class="act" data-up="${p.id}:${u.k}" ${can?'':'disabled'} title="${esc(u.n+': '+u.d)}"><b>${esc(u.s||u.n)}</b><small>${money(c)}${free?'':' · 1'+mini('drop')}</small></button>`;
+  };
+  const farmBtn = p=>{
+    if (p.share<1) return `<span class="act done">✓ 49% vendido</span>`;
+    if (!isOp(p)) return '';
+    const can = !G.over && G.actions>=1;
+    return `<button class="act sell" data-farm="${p.id}" ${can?'':'disabled'}><b>Vender 49%</b><small>+${money(farmValue(p))} · 1${mini('drop')}</small></button>`;
+  };
+  return `<div class="box"><span class="ribbon blue">Seu portfólio</span>
+    <div class="anums"><div><small>Operando</small><b>${fmt(opMW)} MW</b></div><div><small>Em obra</small><b>${fmt(bMW)} MW</b></div><div><small>Caixa/ano</small><b class="${sum('cash')>=0?'pos':'neg'}">${money(sum('cash'))}</b></div><div><small>Valor</small><b>${money(sum('val'))}</b></div></div>
+    <div class="row" style="justify-content:space-between;gap:6px"><span class="xs muted">Ordenar</span><div class="seg" role="group" aria-label="Ordenar carteira">${[['value','Valor'],['cash','Caixa'],['mw','MW'],['firm','Firme']].map(([k,l])=>`<button data-csort="${k}" aria-pressed="${CSORT===k}">${l}</button>`).join('')}</div></div></div>
+    ${rows.map(r=>{ const p = r.p, s = SE[p.se];
+      return `<div class="box asset"><div class="ahead"><span class="tdot" style="background:var(--c-${p.tech})"></span><button class="loc" data-asset="${p.se}">${TECH[p.tech].n} · ${mwOf(p)} MW</button><span class="tag ${isOp(p)?'on':'wip'}">${isOp(p)?(p.contract?'CONTRATO':'OPERANDO'):`OBRA · ${Math.ceil(p.left)} SEM`}</span></div>
+        <div class="xs muted" style="margin:-2px 0 6px">${esc(s.n)} · ${s.uf}${p.contract?` · LRCAP R$ ${fmt(p.contract.price)} por ${fmt(p.contract.yrs,1)} anos`:p.ppa?` · PPA R$ ${fmt(p.ppa)}/MWh`:' · vive do PLD'}${p.share<1?' · sua parte 51%':''}</div>
+        <div class="anums"><div><small>Energia/ano</small><b>${fmt(r.gen,0)} GWh</b></div><div><small>${r.firm?'Firme':'Receita/ano'}</small><b>${r.firm?fmt(r.firm,0)+' MW':money(r.rev)}</b></div><div><small>Caixa/ano</small><b class="${r.cash>=0?'pos':'neg'}">${money(r.cash)}</b></div><div><small>Valor</small><b>${money(r.val)}</b></div></div>
+        <div class="acts">${UPS[p.tech].map(u=>upBtn(p,u)).join('')}${farmBtn(p)}</div></div>`; }).join('')}
+    <p class="xs" style="color:#fff;text-shadow:0 1px 0 var(--ink);margin:4px 2px">Valor = VPL a 10% do fluxo que ainda falta. Vender 49% paga um prêmio de 5% sobre esse valor (ou sobre o equity, o que for maior), mas você perde metade do caixa futuro.</p>`;
+}
 function localTab(){
-  if (!G.sel) return `<div class="empty">Toque numa subestação ou numa construção no mapa.</div>`;
+  if (!G.sel) return portfolioTab();
   const s = SE[G.sel], sb = SUB[SUBOF[s.id]], E = env(Math.min(G.t,15));
   const mine = G.projects.filter(p=>p.se===s.id);
-  return `<div class="box"><span class="ribbon blue">${esc(sb.n)} · ${s.uf}</span><h3 style="font-size:24px">${esc(s.n)}</h3>
+  return `<button class="btn sm blue" id="backcart" style="margin-bottom:10px">← Toda a carteira</button><div class="box"><span class="ribbon blue">${esc(sb.n)} · ${s.uf}</span><h3 style="font-size:24px">${esc(s.n)}</h3>
     <dl class="kv"><dt>Margem livre</dt><dd>${G.free[s.id]} MW</dd><dt>Irradiação</dt><dd>${fmt(s.ghi,1)} kWh/m²/dia · FC ${fmt(s.ghi*4.7,1)}%</dd><dt>Vento a 120 m</dt><dd>${fmt(s.v,1)} m/s · FC ${fmt(TECH.wind.fc(s)*100,0)}%</dd>
     <dt>Gás natural</dt><dd>${s.gas?esc(s.pipe):'sem gasoduto'}</dd><dt>Poluição local</dt><dd>${['baixa','média','alta'][s.pop]}</dd><dt>Perda por vertimento</dt><dd>solar ${fmt(clamp(E.share*sb.f*1.25,0,.6)*100,1)}% · eólica ${fmt(clamp(E.share*sb.f*0.85,0,.6)*100,1)}%</dd></dl></div>
     ${mine.length?mine.map(assetCard).join(''):'<div class="empty">Você ainda não tem ativos aqui. Procure uma carta deste local na aba Investir.</div>'}`;
@@ -155,8 +216,9 @@ function mktTab(){
   const E = env(Math.min(G.t,15)), F = semFlows(Math.min(G.t,15));
   const rows = Object.entries(TECH).map(([k,T])=>{ const mw = G.projects.filter(p=>p.tech===k).reduce((a,p)=>a+mwOf(p),0); return mw?`<dt><span style="color:var(--c-${k})">■</span> ${T.n}</dt><dd>${fmt(mw)} MW · ${F.byTech[k]>=0?'+':''}${money(F.byTech[k])}/sem</dd>`:''; }).join('');
   return `${duckBox()}
-  <div class="box dark chart"><span class="ribbon blue">Histórico</span>${histSVG()}
-    <div class="legend"><span><i style="background:#ef4a3c"></i>Vertimento</span><span><i style="background:#fff"></i>Risco de apagão</span>${['wind','solar','bess','gas'].map(k=>`<span><i style="background:var(--c-${k})"></i>${TECH[k].n}</span>`).join('')}</div></div>
+  ${metersBox()}
+  ${energyBox()}
+  ${cashBox()}
   <div class="box"><span class="ribbon green">Mercado agora</span><dl class="kv">
     <dt>PLD ao meio-dia (NE)</dt><dd>R$ ${fmt(E.pldMid)}/MWh</dd><dt>PLD na ponta</dt><dd>R$ ${fmt(E.pldPeak)}/MWh</dd><dt>Spread das baterias</dt><dd>R$ ${fmt(E.spread)}/MWh</dd>
     <dt>Carbono (SBCE)</dt><dd>${E.carbon?`R$ ${fmt(E.carbon)}/t`:'sem preço ainda'}</dd><dt>Margem de reserva</dt><dd>${fmt(E.RM,1)} GW</dd></dl>
@@ -225,6 +287,10 @@ function modalView(){
       <p class="xs" style="text-align:center;color:#fff;text-shadow:0 1px 0 var(--ink)">Meta de GW · Pato sob controle · Sistema seguro</p>
       <div class="box" style="text-align:center"><h3>${esc(O.t)}</h3><p class="small" style="margin:4px auto 6px">${esc(O.d)}</p><div class="bignum">${money(O.sc)}</div>
       <p class="xs muted" style="margin:4px auto 0">Caixa ${money(G.cash)} + ativos ${money(O.assets)}${esgAlert()?' − 10% ESG':''}${has('c4b')?' × 1,2 IPO':''} × ${fmt(L.mult,1)} da dificuldade${O.win?'':' × 0,5 (missão não cumprida)'}. ${O.isRec?'<b class="pos">Novo recorde!</b>':O.prev!==undefined?`Recorde: ${money(O.prev)}.`:''}</p></div>
+      ${O.cause?`<div class="box cause"><span class="ribbon red">${esc(O.cause.title)}</span>
+        <p class="small" style="margin:0 0 6px">Medidor: <b>${O.cause.from} → ${O.cause.to}</b>. ${esc(O.cause.lead)}</p>
+        <dl class="kv">${O.cause.rows.map(([n,v,bad])=>`<dt>${esc(n)}</dt><dd class="${bad?'neg':'pos'}">${v}</dd>`).join('')}</dl>
+        <p class="xs muted" style="margin:6px 0 0">${esc(O.cause.tip)}</p></div>`:''}
       ${O.badges.length?`<div class="badges">${O.badges.map(b=>`<span class="badge">${esc(b)}</span>`).join('')}</div>`:''}
       <div class="box" style="margin-top:8px"><p class="small" id="share" style="margin:0">${esc(share)}</p></div>
       <div class="row" style="justify-content:center;margin-top:12px"><button class="btn yellow" id="again">Jogar de novo</button><button class="btn blue" id="copy">Copiar</button><button class="btn gray" id="seemap">Ver mapa</button></div>
@@ -249,6 +315,10 @@ function bindSide(){
   document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{ const [id,k]=b.dataset.up.split(':'); upgrade(+id,k); });
   document.querySelectorAll('[data-farm]').forEach(b=>b.onclick=()=>farmDown(+b.dataset.farm));
   document.querySelectorAll('[data-tal]').forEach(b=>b.onclick=()=>pickTalent(b.dataset.tal));
+  bindCharts();
+  document.querySelectorAll('[data-csort]').forEach(b=>b.onclick=()=>{ CSORT=b.dataset.csort; renderSide(); });
+  document.querySelectorAll('[data-asset]').forEach(b=>b.onclick=()=>{ G.sel=b.dataset.asset; drawDyn(); zoomTo(b.dataset.asset); renderSide(); });
+  const bc = document.getElementById('backcart'); if (bc) bc.onclick = ()=>{ G.sel=null; drawDyn(); renderSide(); };
   const lo = document.getElementById('lropen');
   if (lo) lo.onclick = ()=>{ const lr=lrNow(); if (lr.type==='bess'){ sfx('coin'); openLrGame(); return; } const el=lrEligible(lr.type); G.modal={type:'lr', ids:G.lrBid?[...G.lrBid.ids]:el.map(p=>p.id), price:G.lrBid?G.lrBid.price:Math.round(TETO[lr.type]*0.85/5)*5}; render(); };
 }

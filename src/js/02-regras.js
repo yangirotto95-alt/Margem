@@ -35,13 +35,13 @@ const TREE = [
 ];
 const TIER_COST = [1,2,3,3];
 const UPS = {
- solar:[{k:'hyb',n:'Hibridizar com bateria',d:'Bateria de 50% da potência no mesmo ponto de conexão, sem usar margem. Carrega o que seria vertido.',capex:p=>0.5*p.mw*5.4,hyb:true},
-        {k:'trk',n:'Tracker + módulo bifacial',d:'+12% de geração.',capex:p=>p.mw*0.35}],
- wind: [{k:'hys',n:'Hibridizar com solar',d:'Solar de 60% da potência na mesma conexão. Gera de dia, quando o vento do NE cai.',capex:p=>0.6*p.mw*3.3,hyb:true},
-        {k:'rep',n:'Repowering',d:'Rotores maiores: +10% de fator de capacidade.',capex:p=>p.mw*0.9}],
- bess: [{k:'h6',n:'Augmentation para 6 h',d:'+50% de energia: mais arbitragem e mais potência firme na ponta.',capex:p=>p.mw*1.6},
-        {k:'gf',n:'Inversor grid-forming',d:'Presta serviços ancilares: +R$ 120 mil/MW.ano.',capex:p=>p.mw*0.25}],
- gas:  [{k:'cc',n:'Fechar ciclo combinado',d:'Turbina a vapor: CO₂ 38% menor e custo variável menor.',capex:p=>p.mw*1.6},
-        {k:'bio',n:'Blend biometano/H₂',d:'CO₂ 20% menor; custo fixo +R$ 50 mil/MW.ano.',capex:p=>p.mw*0.3}]
+ solar:[{k:'hyb',s:'+ Bateria',n:'Hibridizar com bateria',d:'Bateria de 50% da potência no mesmo ponto de conexão, sem usar margem. Carrega o que seria vertido.',capex:p=>0.5*p.mw*5.4,hyb:true},
+        {k:'trk',s:'Tracker',n:'Tracker + módulo bifacial',d:'+12% de geração.',capex:p=>p.mw*0.35}],
+ wind: [{k:'hys',s:'+ Solar',n:'Hibridizar com solar',d:'Solar de 60% da potência na mesma conexão. Gera de dia, quando o vento do NE cai.',capex:p=>0.6*p.mw*3.3,hyb:true},
+        {k:'rep',s:'Repowering',n:'Repowering',d:'Rotores maiores: +10% de fator de capacidade.',capex:p=>p.mw*0.9}],
+ bess: [{k:'h6',s:'6 horas',n:'Augmentation para 6 h',d:'+50% de energia: mais arbitragem e mais potência firme na ponta.',capex:p=>p.mw*1.6},
+        {k:'gf',s:'Grid-forming',n:'Inversor grid-forming',d:'Presta serviços ancilares: +R$ 120 mil/MW.ano.',capex:p=>p.mw*0.25}],
+ gas:  [{k:'cc',s:'Ciclo comb.',n:'Fechar ciclo combinado',d:'Turbina a vapor: CO₂ 38% menor e custo variável menor.',capex:p=>p.mw*1.6},
+        {k:'bio',s:'Biometano',n:'Blend biometano/H₂',d:'CO₂ 20% menor; custo fixo +R$ 50 mil/MW.ano.',capex:p=>p.mw*0.3}]
 };
 

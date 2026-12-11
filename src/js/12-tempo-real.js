@@ -32,7 +32,8 @@ function semesterEnd(){
   if (G.t===10) { G.carbon = Math.max(G.carbon, 50); pushNews(`${semName(G.t)}: começa a fase de preço do SBCE: carbono a R$ ${G.carbon}/t.`); }
   if (G.t>=16){ recordMeters(); return endGame('time'); }
   const ev = EVENTS.find(e=>e.k===G.nextEvent);
-  if (ev && (ev.once || !ev.cond || ev.cond())){ const extra = ev.a() || ''; lines.push(ev.t+extra); pushNews(`${semName(G.t)}: ${ev.t}${extra}`); }
+  G.lastEvent = null;
+  if (ev && (ev.once || !ev.cond || ev.cond())){ const extra = ev.a() || ''; lines.push(ev.t+extra); G.lastEvent = ev.k; pushNews(`${semName(G.t)}: ${ev.t}${extra}`); }
   G.nextEvent = rollEvent();
   if (G.cash < -300) return endGame('default');
   recordMeters();
@@ -40,12 +41,17 @@ function semesterEnd(){
   if (riskMeter(G.t)>=100) return endGame('apagao');
   G.actions = 2 + (has('d3a')?1:0); G.pts++;
   dealCards();
+  if (G.t<15){ const r1 = riskAhead(1); if (r1.risk>=100) lines.unshift(`⚠ Apagão previsto para o fim deste semestre (reserva ${fmt(r1.RM,1)} GW). Veja o alerta abaixo.`); }
   G.report = {title:`Relatório do ${semName(G.t-1)}`, lines};
   G.flow = null;
   render();
   toast(`${acc>=0?'+':''}${money(acc)}`, `${semName(G.t)} · novas cartas`);
 }
 function advance(){ if (G && !G.over && !G.modal) progress(1 - G.frac); }
-function recordMeters(){ G.meters = {curt:curtMeter(G.t), risk:riskMeter(G.t), RM:reserve(G.t), share:curtYear(G.t)}; (G.mh=G.mh||[]).push({t:G.t, ...G.meters, mw:fleetMW()}); }
+function recordMeters(){
+  G.meters = {curt:curtMeter(G.t), risk:riskMeter(G.t), RM:reserve(G.t), share:curtYear(G.t)};
+  const y0 = G.t - G.t%2, M = neModel(y0,0);
+  (G.mh=G.mh||[]).push({t:G.t, ...G.meters, mw:fleetMW(), P:reserveParts(G.t), ne:{scap:M.scap, wcap:M.wcap, exp:M.exp, bP:M.bP}});
+}
 function pushNews(t){ G.news.unshift(t); G.news = G.news.slice(0,40); }
 
