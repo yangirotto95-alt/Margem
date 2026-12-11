@@ -37,7 +37,7 @@ JavaScript puro, sem framework e sem bundler. Os módulos em `src/js/` são scri
 | 15-icones.js | Ícones |
 | 16-mapa.js | Mapa SVG com zoom/pan/pinça, camadas Terreno/Sol/Vento/Estados |
 | 17-graficos.js | Gráficos (curva do pato etc.) |
-| 18-interface.js | Painéis, abas, modais, `render()` |
+| 18-interface.js | Painéis, abas (Investir, Carteira, Talentos, Mercado), modais, `render()` |
 | 19-audio.js | Trilha procedural com Web Audio |
 | 20-minigame-lrcap.js | Minigame do LRCAP de baterias: barramento (margem e TUST), containers de 5 MWh, augmentation, CAPEX, equity, lance, etapas inicial e contínua, rivais |
 | 21-audio-celular.js | Desbloqueio de áudio no iOS/Android (WAV silencioso + buffer vazio) |
@@ -55,7 +55,8 @@ JavaScript puro, sem framework e sem bundler. Os módulos em `src/js/` são scri
 ## Decisões de design já tomadas
 
 - Estilo de jogo mobile tipo Clash Royale: painéis fixos, barra de recursos no topo, navegação inferior. Fontes Lilita One + Nunito. Visual único claro, sem tema escuro, por escolha.
-- Tempo real com urgência (não por turnos); o minigame do LRCAP pausa o relógio.
+- Cada semestre começa numa fase de planejamento com o relógio parado (escolha do Yan em dez/2026, para dar tempo de analisar gráficos e carteira). Ao apertar COMEÇAR, o semestre corre em tempo real (40 s em 1×): obras andam e as cartas somem no fim. O minigame do LRCAP também pausa o relógio.
+- Apagão e vertimento nunca podem surpreender: o medidor mostra a previsão do fim do semestre e a derrota explica a causa parcela por parcela.
 - Cartas aparecem em painel para o jogador pensar (nada de "bolhas" de dinheiro para clicar).
 - Feedback do Yan: técnico demais fica chato. Manter lúdico, com a engenharia no minigame.
 - Recorde pessoal em localStorage, sem ranking online.

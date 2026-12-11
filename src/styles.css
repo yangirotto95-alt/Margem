@@ -279,3 +279,8 @@ input[type=range]{width:100%;accent-color:var(--gold2)}
 .chtip strong{color:#fff;font-weight:900;text-align:right}
 .callouts em{display:block;font-style:normal;font-size:11px;font-weight:900}
 .callouts em.up{color:#ff8f80} .callouts em.dn{color:#7be64f}
+
+/* Fase de planejamento */
+.adv.go{background:linear-gradient(#a6f26a,#55c21f 60%,#3c9a1b);animation:glow 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.adv.go{animation:none}}
+.box.plan{background:linear-gradient(#ecffe0,#cdf3b4);border-color:#2f6d2a}

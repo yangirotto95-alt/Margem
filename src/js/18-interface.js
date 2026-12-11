@@ -17,7 +17,7 @@ function renderTop(){
     <div class="pill" title="Pontos de talento">${IC.gem}${G.pts}</div>
     <div class="pill" title="Fluxo previsto do semestre" style="padding-left:12px;margin-left:0;font-size:15px;color:${F.net>=0?'#9dff6e':'#ff8f80'}">${F.net>=0?'+':''}${money(F.net).replace('R$ ','')}/sem</div>
     <div class="speed" role="group" aria-label="Velocidade">${[[0,'❚❚'],[1,'1×'],[2,'2×'],[3,'3×']].map(([v,l])=>`<button data-spd="${v}" aria-pressed="${G.speed===v}" aria-label="${v?'Velocidade '+l:'Pausar'}">${l}</button>`).join('')}</div>`;
-  rs.querySelectorAll('[data-spd]').forEach(b=>b.onclick=()=>{ G.speed=+b.dataset.spd; renderTop(); renderNav(); });
+  rs.querySelectorAll('[data-spd]').forEach(b=>b.onclick=()=>{ G.speed=+b.dataset.spd; if (G.plan && G.speed) return startSemester(); renderTop(); renderNav(); });
   const mw = fleetMW(), bmw = buildMW();
   const bar = (ic,bg,pct,col,label,val,sub,extra='') => `<div class="mtr"><div class="ic" style="background:${bg}">${ic}</div><div class="bar">${extra}<i style="width:${clamp(pct,0,100)}%;background:${col}"></i><span><b class="disp" style="font-weight:400">${label}</b><em>${val}</em></span></div><div class="sub">${sub}</div></div>`;
   mt.innerHTML =
@@ -57,7 +57,8 @@ function renderNav(){
   const lrN = lrNow() && !G.lrBid ? 1 : 0;
   const counts = {opp:G.over?0:G.cards.length+lrN, tal:G.pts, local:0, mkt:0};
   nav.innerHTML = TABS.map(([k,l,ic])=> k==='adv'
-    ? `<button class="adv" id="advance" ${G.modal?'disabled':''} aria-label="${G.over?'Ver resultado':'Pular para o próximo semestre'}"><b>${G.over?'FIM':G.speed?'PULAR ▶▶':'PAUSADO'}</b><small id="advTime">${G.over?'veja o resultado':timeLeft()}</small>${G.over?'':`<i class="fillbg"></i><i class="fill" id="advFill" style="width:calc(${(G.frac*100).toFixed(1)}% - 8px*${G.frac.toFixed(3)})"></i>`}</button>`
+    ? G.plan && !G.over ? `<button class="adv go" id="advance" ${G.modal?'disabled':''} aria-label="Começar o semestre"><b>COMEÇAR ▶</b><small>planejando</small></button>`
+    : `<button class="adv" id="advance" ${G.modal?'disabled':''} aria-label="${G.over?'Ver resultado':'Pular para o próximo semestre'}"><b>${G.over?'FIM':G.speed?'PULAR ▶▶':'PAUSADO'}</b><small id="advTime">${G.over?'veja o resultado':timeLeft()}</small>${G.over?'':`<i class="fillbg"></i><i class="fill" id="advFill" style="width:calc(${(G.frac*100).toFixed(1)}% - 8px*${G.frac.toFixed(3)})"></i>`}</button>`
     : `<button class="tab" data-tab="${k}" aria-selected="${PANEL_OPEN&&TAB===k}">${IC[ic]}<span>${l}</span>${counts[k]?`<i class="dot">${counts[k]}</i>`:''}</button>`).join('');
   nav.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
     const k = b.dataset.tab;
@@ -67,9 +68,9 @@ function renderNav(){
     openTab(k);
   });
   const adv = document.getElementById('advance');
-  adv.onclick = ()=>{ if (G.over){ G.modal={type:'end'}; render(); return; } if (!G.speed){ G.speed=1; renderTop(); } advance(); };
+  adv.onclick = ()=>{ if (G.over){ G.modal={type:'end'}; render(); return; } if (G.plan){ sfx('coin'); startSemester(); return; } if (!G.speed){ G.speed=1; renderTop(); } advance(); };
 }
-function timeLeft(){ if (!G) return ''; const sec = Math.ceil((1-G.frac)*SEM_MS/1000/Math.max(1,G.speed)); return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}${G.speed?'':' · pausado'}`; }
+function timeLeft(){ if (!G) return ''; if (G.plan && !G.over) return `${SEM_MS/1000} s · parado`; const sec = Math.ceil((1-G.frac)*SEM_MS/1000/Math.max(1,G.speed)); return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}${G.speed?'':' · pausado'}`; }
 function toast(main, sub){
   const tt = document.getElementById('toast');
   tt.innerHTML = `${esc(main)}<small>${esc(sub||'')}</small>`;
@@ -79,7 +80,7 @@ function toast(main, sub){
 let LASTF = 0, UIT = 0, SIDESIG = '';
 function frame(now){
   const dt = Math.min(250, LASTF ? now-LASTF : 0); LASTF = now;
-  if (G && !G.over && !G.modal && G.speed>0 && !document.hidden) progress(dt*G.speed/SEM_MS);
+  if (G && !G.over && !G.modal && !G.plan && G.speed>0 && !document.hidden) progress(dt*G.speed/SEM_MS);
   UIT += dt;
   if (UIT>=200){ UIT = 0; liveUI(); }
   requestAnimationFrame(frame);
@@ -138,10 +139,11 @@ function lrBox(){
 function oppTab(){
   if (G.over) return `<div class="box"><p>Fim de jogo. Toque em FIM para ver o resultado.</p></div>`;
   const r = G.report;
-  return `${r?`<div class="box report"><span class="ribbon blue">${esc(r.title)}</span><ul>${r.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`:''}
+  const plan = G.plan ? `<div class="box plan"><span class="ribbon green">Planejamento · relógio parado</span><p class="small" style="margin:0">Leia o relatório, os gráficos em <b>Mercado</b> e a <b>Carteira</b>, e decida com calma. Ao apertar <b>COMEÇAR</b>, o semestre corre: as obras andam e as cartas somem no fim.</p></div>` : '';
+  return `${plan}${r?`<div class="box report"><span class="ribbon blue">${esc(r.title)}</span><ul>${r.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`:''}
     ${riskAlert()}
     ${has('m2b')?`<div class="box"><span class="ribbon purple">Leitura do ONS</span><p class="small" style="margin:0">Próximo semestre: ${esc(EVENTS.find(e=>e.k===G.nextEvent).t)}</p></div>`:''}
-    <div class="row" style="justify-content:space-between"><span class="ribbon red" style="margin:0">Cartas somem em <span id="cardTimer">${timeLeft().split(' ')[0]}</span></span><span class="xs" style="color:#fff;text-shadow:0 1px 0 var(--ink)">${G.actions} ação(ões) restante(s)</span></div>
+    <div class="row" style="justify-content:space-between"><span class="ribbon red" style="margin:0">${G.plan?'Cartas valem até o fim do semestre':`Cartas somem em <span id="cardTimer">${timeLeft().split(' ')[0]}</span>`}</span><span class="xs" style="color:#fff;text-shadow:0 1px 0 var(--ink)">${G.actions} ação(ões) restante(s)</span></div>
     ${lrBox()}
     ${G.cards.length?G.cards.map(oppCard).join(''):'<div class="empty">Sem cartas neste semestre. Melhore seus ativos ou avance.</div>'}`;
 }
@@ -251,6 +253,7 @@ function menuModal(){
 }
 function rulesModal(){
   return `<div class="overlay"><div class="modal"><button class="closex" id="mclose" aria-label="Fechar">✕</button><h2>Como jogar</h2><div class="box"><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:6px">
+    <li><b>Planejamento:</b> cada semestre começa com o relógio parado. Analise e decida; ao apertar <b>COMEÇAR</b>, o tempo corre até o fim do semestre.</li>
     <li><b>2 ações ${mini('drop')} por semestre:</b> investir numa carta, melhorar um ativo ou vender 49% de um ativo operando.</li>
     <li><b>Cartas</b> mostram o recurso do local (sol, vento, gás), CAPEX, seu equity e o VPL. Somem no fim do semestre.</li>
     <li><b>Talentos ${mini('gem')}:</b> em cada nível, escolha um de dois. O outro fica bloqueado.</li>

@@ -43,11 +43,13 @@ function semesterEnd(){
   dealCards();
   if (G.t<15){ const r1 = riskAhead(1); if (r1.risk>=100) lines.unshift(`⚠ Apagão previsto para o fim deste semestre (reserva ${fmt(r1.RM,1)} GW). Veja o alerta abaixo.`); }
   G.report = {title:`Relatório do ${semName(G.t-1)}`, lines};
+  G.plan = true; // fase de planejamento: o relógio só volta a correr quando o jogador aperta COMEÇAR
   G.flow = null;
   render();
   toast(`${acc>=0?'+':''}${money(acc)}`, `${semName(G.t)} · novas cartas`);
 }
-function advance(){ if (G && !G.over && !G.modal) progress(1 - G.frac); }
+function advance(){ if (G && !G.over && !G.modal){ G.plan = false; progress(1 - G.frac); } }
+function startSemester(){ if (!G || G.over) return; G.plan = false; if (!G.speed) G.speed = 1; render(); }
 function recordMeters(){
   G.meters = {curt:curtMeter(G.t), risk:riskMeter(G.t), RM:reserve(G.t), share:curtYear(G.t)};
   const y0 = G.t - G.t%2, M = neModel(y0,0);
