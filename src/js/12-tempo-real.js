@@ -51,6 +51,7 @@ function semesterEnd(){
 function advance(){ if (G && !G.over && !G.modal) progress(1 - G.frac); }
 // O relógio corre sempre, menos com Talentos ou Mercado abertos: são as abas de ler e pensar
 const held = () => !!G && !G.over && PANEL_OPEN && (TAB==='tal' || TAB==='mkt');
+const stopped = () => held() || (!!G && !G.over && !G.speed);   // parado por uma aba ou pelo botão de pausa
 function recordMeters(){
   G.meters = {curt:curtMeter(G.t), risk:riskMeter(G.t), RM:reserve(G.t), share:curtYear(G.t)};
   const y0 = G.t - G.t%2, M = neModel(y0,0);

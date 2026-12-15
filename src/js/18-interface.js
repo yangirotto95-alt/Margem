@@ -72,7 +72,7 @@ function renderNav(){
     openTab(k);
   });
   const adv = document.getElementById('advance');
-  adv.onclick = ()=>{ if (G.over){ G.modal={type:'end'}; render(); return; } if (held()){ sfx('coin'); if (!G.speed){ G.speed=1; renderTop(); } openTab('opp'); return; } if (!G.speed){ G.speed=1; renderTop(); renderNav(); return; } advance(); };
+  adv.onclick = ()=>{ if (G.over){ G.modal={type:'end'}; render(); return; } if (held()){ if (!G.speed){ G.speed=1; renderTop(); } openTab('opp'); return; } if (!G.speed){ G.speed=1; renderTop(); renderNav(); return; } advance(); };
 }
 function timeLeft(){ if (!G) return ''; const sec = Math.ceil((1-G.frac)*SEM_MS/1000/Math.max(1,G.speed)); return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}${G.speed?'':' · pausado'}`; }
 function toast(main, sub){
@@ -85,15 +85,27 @@ let LASTF = 0, UIT = 0, SIDESIG = '';
 function frame(now){
   const dt = Math.min(250, LASTF ? now-LASTF : 0); LASTF = now;
   if (G && !G.over && !G.modal && !held() && G.speed>0 && !document.hidden) progress(dt*G.speed/SEM_MS);
+  syncStop();
   UIT += dt;
   if (UIT>=200){ UIT = 0; liveUI(); }
   requestAnimationFrame(frame);
+}
+// Tempo parado: o mapa perde a cor e as animações congelam, aparece o aviso e toca um som na mudança
+let WAS_STOP = false;
+function syncStop(){
+  const on = stopped(), gm = document.querySelector('.game');
+  gm.classList.toggle('frozen', on && MASK==='none');   // com a camada de sol ou vento ligada, as cores do mapa ficam
+  if (on === WAS_STOP) return;
+  WAS_STOP = on; gm.classList.toggle('stopped', on);
+  if (on) svgEl().pauseAnimations(); else svgEl().unpauseAnimations();
+  if (G && !G.over) sfx(on?'stop':'go');
 }
 function liveUI(){
   if (!G || G.over) return;
   const cv = document.getElementById('pcashv'); if (cv) cv.textContent = money(G.cash).replace('R$ ','');
   const at = document.getElementById('advTime'); if (at) at.textContent = timeLeft();
   const af = document.getElementById('advFill'); if (af) af.style.width = `${(G.frac*100).toFixed(2)}%`;
+  document.querySelectorAll('.stopt').forEach(e=>e.textContent = timeLeft().split(' ')[0]);
   const ct = document.getElementById('cardTimer'); if (ct) ct.textContent = timeLeft().split(' ')[0];
   document.querySelectorAll('[data-pb]').forEach(r=>{ const p = G.projects.find(x=>x.id===+r.dataset.pb); if (p){ const tot = Math.max(p.total||1,p.left); r.setAttribute('width', (+r.dataset.w)*clamp(1-p.left/tot,0.03,0.99)); } });
   const stg = G.projects.filter(p=>!isOp(p)).map(p=>p.id+':'+Math.floor(specOf(p,false).prog*12)).join(',');
@@ -269,7 +281,7 @@ function menuModal(){
 }
 function rulesModal(){
   return `<div class="overlay"><div class="modal"><button class="closex" id="mclose" aria-label="Fechar">✕</button><h2>Como jogar</h2><div class="box"><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:6px">
-    <li><b>Tempo:</b> o relógio corre sozinho, 40 segundos por semestre. Ele para enquanto você está em <b>Talentos</b> ou <b>Mercado</b>, e no botão de pausa.</li>
+    <li><b>Tempo:</b> o relógio corre sozinho, 40 segundos por semestre. Ele para enquanto você está em <b>Talentos</b> ou <b>Mercado</b>, e no botão de pausa. Com o tempo parado, o mapa fica cinza e a música abafa.</li>
     <li><b>Mercado:</b> teste uma carta na curva do pato antes de investir e veja o efeito no vertimento e no apagão.</li>
     <li><b>Sol e Vento:</b> ligue a camada no mapa, toque num ponto e prospecte. Uma vez por semestre, você ganha uma carta no lugar que escolheu.</li>
     <li><b>2 ações ${mini('drop')} por semestre:</b> investir numa carta, melhorar um ativo ou vender 49% de um ativo operando.</li>

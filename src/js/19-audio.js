@@ -40,18 +40,18 @@ function auSched(){
   const spd = G && !G.over ? (G.speed||0) : 0;
   const bpm = spd>=3 ? 132 : spd===2 ? 122 : 112;
   const s16 = 60/bpm/4;
-  const calm = !G || G.over || !spd || G.modal;
-  AU.lp.frequency.setTargetAtTime(calm ? 1400 : 9000, c.currentTime, 0.3);
+  const still = stopped(), calm = !G || G.over || still || G.modal;
+  AU.lp.frequency.setTargetAtTime(still ? 520 : calm ? 1400 : 9000, c.currentTime, 0.3);
   while (AU.next < c.currentTime + 0.12){
     const t = AU.next, st = AU.step % 16, bar = AU.bar, ch = PROG[bar % 4], sec = Math.floor(bar/8) % 4;
     const D = AU.lp;
-    // bateria
-    if (st===0 || st===8 || (st===10 && sec%2)) { tone(t, 150, 0.32, 'sine', 0.9, D, 0.002, 42); }
-    if (st===4 || st===12) noise(t, 0.16, 0.32, 'bandpass', 1800, D);
-    if (st%2===0) noise(t, 0.04, 0.08, 'highpass', 7000, D);
+    // bateria e baixo param junto com o relógio: sobra só a harmonia abafada
+    if (!still && (st===0 || st===8 || (st===10 && sec%2))) { tone(t, 150, 0.32, 'sine', 0.9, D, 0.002, 42); }
+    if (!still && (st===4 || st===12)) noise(t, 0.16, 0.32, 'bandpass', 1800, D);
+    if (!still && st%2===0) noise(t, 0.04, 0.08, 'highpass', 7000, D);
     if (st%4===3 && !calm) noise(t, 0.03, 0.05, 'highpass', 9000, D);
     // baixo
-    if ([0,3,6,8,11,14].includes(st)) tone(t, mf(ch.b + (st===14?7:0)), s16*1.8, 'triangle', 0.32, D, 0.004);
+    if (!still && [0,3,6,8,11,14].includes(st)) tone(t, mf(ch.b + (st===14?7:0)), s16*1.8, 'triangle', 0.32, D, 0.004);
     // acordes em contratempo
     if (st===4 || st===12 || st===10) ch.ch.forEach(n=>tone(t, mf(n), s16*1.6, 'square', 0.035, D, 0.003));
     // melodia (pausa a cada 4º bloco)
@@ -70,6 +70,8 @@ const SFX = {
   build:  [[523,0.12,'triangle',0.35],[659,0.12,'triangle',0.35,0.1],[784,0.12,'triangle',0.35,0.2],[1047,0.35,'triangle',0.35,0.3]],
   talent: [[880,0.1,'sine',0.35],[1175,0.1,'sine',0.35,0.08],[1760,0.4,'sine',0.3,0.16]],
   chime:  [[1047,0.25,'sine',0.25],[1568,0.45,'sine',0.2,0.12]],
+  stop:   [[660,0.42,'triangle',0.4,0,150],[330,0.42,'sine',0.3,0,75]],   // desliza para baixo, como um disco freando
+  go:     [[220,0.26,'triangle',0.38,0,660],[880,0.2,'sine',0.25,0.22]],
   err:    [[180,0.18,'sawtooth',0.18],[140,0.25,'sawtooth',0.18,0.12]],
   win:    [[523,0.15,'square',0.2],[659,0.15,'square',0.2,0.15],[784,0.15,'square',0.2,0.3],[1047,0.15,'square',0.2,0.45],[784,0.12,'square',0.2,0.6],[1047,0.6,'square',0.22,0.72]],
   lose:   [[392,0.3,'square',0.18],[370,0.3,'square',0.18,0.3],[349,0.3,'square',0.18,0.6],[262,0.9,'square',0.2,0.9]]
@@ -77,7 +79,7 @@ const SFX = {
 function sfx(k){
   if (!AU.ctx || !AU.sfx) return;
   const t = AU.ctx.currentTime + 0.01;
-  (SFX[k]||[]).forEach(([f,d,ty,g,o=0])=>tone(t+o, f, d, ty, g, AU.fx, 0.004));
+  (SFX[k]||[]).forEach(([f,d,ty,g,o=0,f2])=>tone(t+o, f, d, ty, g, AU.fx, 0.004, f2));
   if (k==='coin' || k==='invest') noise(t, 0.08, 0.06, 'highpass', 6000, AU.fx);
 }
 function setMusic(on){ AU.music = on; auSave(); if (AU.mus) AU.mus.gain.setTargetAtTime(on?0.34:0, AU.ctx.currentTime, 0.1); renderSnd(); }
