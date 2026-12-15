@@ -83,11 +83,11 @@ function energySVG(M, D){
 function lrRight(M){
   const D = lrDesign(M), fl = lrFloor(M,D), npv = lrNPV(M,M.bid,D), ok = G.cash >= D.equity;
   const myRiv = M.rivals.filter(r=>SUBOF[r.se]===SUBOF[M.se]).reduce((a,r)=>a+r.mw,0), lim = subLim(SUBOF[M.se]);
-  return `<div class="box dark" style="padding:10px"><span class="ribbon green" style="font-size:13px">Despacho diário</span>${dispatchSVG(M)}
+  return `<div class="box dark"><span class="ribbon green">Despacho diário</span>${dispatchSVG(M)}
       <div class="legend" style="margin-top:2px"><span><i style="background:#a35bff"></i>Carga (meio-dia)</span><span><i style="background:#66e05a"></i>Descarga ${M.mw} MW × 4 h</span><span><i style="background:#ffcf3f"></i>Estado de carga</span></div></div>
-    <div class="box dark" style="padding:10px"><span class="ribbon blue" style="font-size:13px">Energia útil × exigida (15 anos)</span>${energySVG(M,D)}
+    <div class="box dark"><span class="ribbon blue">Energia útil × exigida (15 anos)</span>${energySVG(M,D)}
       <div class="legend" style="margin-top:2px"><span><i style="background:#3fc6ff"></i>Atende</span><span><i style="background:#ef4a3c"></i>Falta energia: multa</span><span>Degradação ${fmt(DEG*100,1)}%/ano</span></div></div>
-    <div class="stats4" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="stats4 three">
       <div class="stat"><small>CAPEX</small><b>${money(D.capex)}</b></div>
       <div class="stat"><small>Seu equity</small><b class="${ok?'':'neg'}">${money(D.equity)}</b></div>
       <div class="stat"><small>Augmentation</small><b>${money(D.aug5+D.aug10)}</b></div>
@@ -95,7 +95,7 @@ function lrRight(M){
       <div class="stat"><small>Disponib. mín.</small><b class="${D.minAvail>=0.999?'pos':'neg'}">${fmt(D.minAvail*100,0)}%</b></div>
       <div class="stat"><small>Energia/ano</small><b>${fmt(M.mw*4*300/1000,0)} GWh</b></div>
     </div>
-    <div class="box" style="background:linear-gradient(#fff8d8,#ffe28a);padding:10px">
+    <div class="box event">
       <div class="row" style="justify-content:space-between"><span class="small">VPL zero em <b>R$ ${fmt(fl)}</b></span><span class="small">com β: <b>R$ ${fmt(fl*betaOf(M.se))}</b></span></div>
       <label class="small" for="lgbid" style="display:block;margin-top:6px">Lance inicial: <b id="lgbidv">R$ ${fmt(M.bid)}</b> mil/MW.ano · teto ${fmt(TETO.bess)}</label>
       <input type="range" id="lgbid" min="${Math.round(TETO.bess*0.5/5)*5}" max="${TETO.bess}" step="5" value="${M.bid}">
@@ -109,8 +109,8 @@ function lrEngView(M){
   const bus = id => { const s = SE[id], b = betaOf(id)<1, riv = M.rivals.filter(r=>r.se===id).length;
     return `<button class="bus ${M.se===id?'on':''}" data-bus="${id}"><b>${esc(s.n)} · ${s.uf}</b><span>${G.free[id]} MW · TUST R$ ${fmt(tustOf(id),1)}/kW.mês · conexão ${money(connOf(id))}</span><span>${b?'<em class="bonus">β 0,9</em>':'<em>sem bônus</em>'} · ${riv} rival(is) · subárea ${esc(SUB[SUBOF[id]].n)}</span></button>`; };
   return `<div class="lrg"><div class="lrcol">
-      <div class="box" style="padding:10px"><span class="ribbon" style="font-size:13px">1 · Ponto de conexão</span><div class="buses">${M.cands.map(bus).join('')}</div></div>
-      <div class="box" style="padding:10px"><span class="ribbon purple" style="font-size:13px">2 · Dimensionamento</span>
+      <div class="box"><span class="ribbon">1 · Ponto de conexão</span><div class="buses">${M.cands.map(bus).join('')}</div></div>
+      <div class="box"><span class="ribbon purple">2 · Dimensionamento</span>
         <label class="small" for="lgmw">Potência contratada: <b id="lgmwv">${M.mw} MW</b> (${M.mw*4} MWh exigidos)</label>
         <input type="range" id="lgmw" min="30" max="${Math.max(30,Math.min(400,Math.floor(G.free[M.se]/10)*10))}" step="10" value="${M.mw}">
         <label class="small" for="lgn0">Contêineres iniciais de ${CONT_MWH} MWh: <b id="lgn0v">${M.n0}</b> <span class="xs muted" id="lgn0x">(mínimo ${D.nMin}, ${M.n0>=D.nMin?'+'+fmt((M.n0/D.nMin-1)*100,0)+'% de sobra':'abaixo do mínimo'})</span></label>
@@ -225,20 +225,20 @@ function lrAuctionView(M){
   const col = {atendida:'green', marginal:'purple', nao:'red', fora:'red'}[st];
   const cover = Math.max(300, Math.round(((cur-5)/betaOf(M.se)/(has('m2a')?0.92:1))/5)*5);
   return `<div class="lrg"><div class="lrcol">
-      <div class="box dark" style="padding:10px"><span class="ribbon" style="font-size:13px">Preço corrente · rodada ${M.round}</span>
+      <div class="box dark"><span class="ribbon">Preço corrente · rodada ${M.round}</span>
         <div class="callouts"><div>Preço corrente (com β)<b>R$ ${fmt(cur)}</b></div><div>Demanda<b>${fmt(M.d)} MW</b></div><div>Seu lance<b>R$ ${fmt(me.price)}</b></div><div>Seu VPL zero<b>R$ ${fmt(me.floor)}</b></div></div>
         <div style="margin-top:8px"><span class="ribbon ${col}" style="margin:0">${STLR[st]}${st==='marginal'?` · ${me.part} MW`:''}</span></div></div>
-      ${M.step==='init' ? `<div class="box" style="padding:10px"><p class="small" style="margin:0 0 8px">${me.active?'Seu projeto garantiu margem no barramento e na subárea. Agora começa a disputa de preço por rodadas.':'Seu projeto não coube na capacidade remanescente.'}</p><div class="row" style="justify-content:center">${me.active?'<button class="btn yellow" id="lgcont">Abrir etapa contínua</button>':'<button class="btn red" id="lgend">Ver resultado</button>'}</div></div>` : ''}
-      ${M.step==='cont' ? `<div class="box" style="padding:10px">
+      ${M.step==='init' ? `<div class="box"><p class="small" style="margin:0 0 8px">${me.active?'Seu projeto garantiu margem no barramento e na subárea. Agora começa a disputa de preço por rodadas.':'Seu projeto não coube na capacidade remanescente.'}</p><div class="row" style="justify-content:center">${me.active?'<button class="btn yellow" id="lgcont">Abrir etapa contínua</button>':'<button class="btn red" id="lgend">Ver resultado</button>'}</div></div>` : ''}
+      ${M.step==='cont' ? `<div class="box">
         <label class="small" for="lgnb">Novo lance (até R$ ${fmt(me.price-5)}):</label>
-        <div class="row"><input type="number" id="lgnb" step="5" value="${st==='atendida'?me.price:Math.min(me.price-5,cover)}" style="flex:1;min-width:0;padding:7px;border:2.5px solid var(--ink);border-radius:8px;font-family:var(--f-disp);font-size:16px"><button class="btn sm" id="lgsend">Lançar</button></div>
+        <div class="row"><input type="number" id="lgnb" step="5" value="${st==='atendida'?me.price:Math.min(me.price-5,cover)}" style="flex:1;min-width:0;padding:6px 8px;border:1.5px solid #b8cde3;border-radius:9px;font-family:var(--f-disp);font-size:16px"><button class="btn sm" id="lgsend">Lançar</button></div>
         <div class="row" style="margin-top:8px"><button class="btn sm blue" id="lgcover" ${st==='atendida'?'disabled':''}>Cobrir: R$ ${fmt(cover)}${betaOf(M.se)<1?` (R$ ${fmt(cover*betaOf(M.se))} com β)`:''}</button><button class="btn sm gray" id="lghold">Manter</button></div>
         ${Math.min(me.price-5,cover) < me.floor && st!=='atendida' ? `<p class="xs neg" style="margin:6px 0 0">Cobrir agora fica abaixo do seu VPL zero.</p>`:''}</div>` : ''}
-      ${M.step==='rat' ? `<div class="box" style="padding:10px"><p class="small">Você é a oferta marginal: cabem só <b>${me.part} MW</b> de ${me.mw} MW. Ratificar reduz o projeto proporcionalmente.</p><div class="row" style="justify-content:center"><button class="btn" id="lgraty">Ratificar ${me.part} MW</button><button class="btn red" id="lgratn">Recusar</button></div></div>`:''}
+      ${M.step==='rat' ? `<div class="box"><p class="small">Você é a oferta marginal: cabem só <b>${me.part} MW</b> de ${me.mw} MW. Ratificar reduz o projeto proporcionalmente.</p><div class="row" style="justify-content:center"><button class="btn" id="lgraty">Ratificar ${me.part} MW</button><button class="btn red" id="lgratn">Recusar</button></div></div>`:''}
     </div><div class="lrcol">
-      <div class="box dark" style="padding:10px"><span class="ribbon blue" style="font-size:13px">Curva de oferta</span>${supplySVG(M)}
+      <div class="box dark"><span class="ribbon blue">Curva de oferta</span>${supplySVG(M)}
         <div class="legend"><span><i style="background:#ffcf3f"></i>Você</span><span><i style="background:#3fc6ff"></i>Atendida</span><span><i style="background:#a35bff"></i>Marginal</span><span><i style="background:#4b6584"></i>Não atendida</span></div></div>
-      <div class="box" style="padding:10px"><span class="ribbon purple" style="font-size:13px">Sala do leilão</span><div class="feed" style="max-height:140px">${M.log.slice(0,14).map(l=>`<div>${esc(l)}</div>`).join('')}</div></div>
+      <div class="box"><span class="ribbon purple">Sala do leilão</span><div class="feed" style="max-height:140px">${M.log.slice(0,14).map(l=>`<div>${esc(l)}</div>`).join('')}</div></div>
     </div></div>`;
 }
 function lrResView(M){
@@ -248,7 +248,7 @@ function lrResView(M){
     <div class="row" style="justify-content:center;margin-top:12px"><button class="btn yellow" id="lgdone">Voltar ao jogo</button></div>`;
 }
 function lrGameView(M){
-  const steps = [['eng','Engenharia'],['init','Etapa inicial'],['cont','Etapa contínua'],['res','Resultado']];
+  const steps = [['eng','Engenharia'],['init','Inicial'],['cont','Contínua'],['res','Resultado']];
   const idx = {eng:0, init:1, cont:2, rat:2, res:3}[M.step];
   const body = M.step==='eng' ? lrEngView(M) : M.step==='res' ? lrResView(M) : lrAuctionView(M);
   return `<div class="overlay"><div class="modal wide">${M.step==='eng'||M.step==='res'?'<button class="closex" id="lgclose" aria-label="Fechar">✕</button>':''}

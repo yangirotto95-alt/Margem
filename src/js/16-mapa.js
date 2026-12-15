@@ -4,8 +4,8 @@ const VB0 = {x:0,y:0,w:600,h:600};
 let VB = {...VB0}, redrawT = null;
 const svgEl = () => document.getElementById('map');
 function setVB(v){ VB = v; svgEl().setAttribute('viewBox',`${v.x.toFixed(1)} ${v.y.toFixed(1)} ${v.w.toFixed(1)} ${v.h.toFixed(1)}`); clearTimeout(redrawT); redrawT = setTimeout(drawDyn, 110); }
-function clampVB(v){ const w = clamp(v.w, 60, 640), h = w*VB0.h/VB0.w; return {w, h, x:clamp(v.x,-w*0.4,600-w*0.6), y:clamp(v.y,-h*0.4,VB0.h-h*0.6)}; }
-function zoomAt(f, sx, sy){ const w = clamp(VB.w*f,60,640), k = w/VB.w; setVB(clampVB({x:sx-(sx-VB.x)*k, y:sy-(sy-VB.y)*k, w, h:w*VB0.h/VB0.w})); }
+function clampVB(v){ const w = clamp(v.w, 60, MAXW), h = w*VB0.h/VB0.w; return {w, h, x:clamp(v.x,-w*0.4,600-w*0.6), y:clamp(v.y,-h*0.4,VB0.h-h*0.6)}; }
+function zoomAt(f, sx, sy){ AT_HOME = false; const w = clamp(VB.w*f,60,MAXW), k = w/VB.w; setVB(clampVB({x:sx-(sx-VB.x)*k, y:sy-(sy-VB.y)*k, w, h:w*VB0.h/VB0.w})); }
 function animVB(to){
   const from = {...VB}, t0 = performance.now(), dur = RM_REDUCED?1:420;
   const st = now => { const k = clamp((now-t0)/dur,0,1), e = 1-Math.pow(1-k,3);
@@ -13,11 +13,23 @@ function animVB(to){
     if (k<1) requestAnimationFrame(st); };
   requestAnimationFrame(st);
 }
+// Vista do Brasil inteiro: cabe no espaço livre entre os medidores e o painel, em qualquer tela
+let AT_HOME = true, MAXW = 640;
+const BRBOX = (()=>{ const X = BR.map(p=>px(p[0])), Y = BR.map(p=>py(p[1])); return {x0:Math.min(...X), x1:Math.max(...X), y0:Math.min(...Y), y1:Math.max(...Y)}; })();
+function homeVB(){
+  const r = svgEl().getBoundingClientRect(), mt = document.getElementById('meters').offsetHeight;
+  if (!r.width || !r.height) return {...VB0};
+  const top = mt ? mt+18 : 12, bot = innerWidth<=980 && G && PANEL_OPEN ? 26 : 30, side = 14, B = BRBOX;
+  const sc = Math.min((r.width-2*side)/(B.x1-B.x0), Math.max(60,r.height-top-bot)/(B.y1-B.y0));
+  const w = Math.min(r.width,r.height)/sc; MAXW = Math.max(640,w);
+  return {x:(B.x0+B.x1)/2-w/2, y:(B.y0+B.y1)/2-((top+r.height-bot)/2-r.height/2)/sc-w/2, w, h:w};
+}
 function zoomTo(se, keep){
-  if (!se){ animVB({x:-10,y:10,w:620,h:620}); return; }
+  AT_HOME = !se;
+  if (!se){ animVB(homeVB()); return; }
   const s = SE[se], w = keep && VB.w<200 ? VB.w : 140, h = w*VB0.h/VB0.w;
   const mobile = innerWidth<=980 && PANEL_OPEN;
-  animVB(clampVB({x:px(s.lon)-w/2, y:py(s.lat)-h*(mobile?0.3:0.5), w, h}));
+  animVB(clampVB({x:px(s.lon)-w/2, y:py(s.lat)-h*(mobile?0.45:0.5), w, h}));
 }
 function toSvg(e){ const pt = svgEl().createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svgEl().getScreenCTM().inverse()); }
 function initMap(){
@@ -31,7 +43,7 @@ function initMap(){
   const land = STATES.map(st=>st.d).join('');
   h += `<clipPath id="brclip"><path d="${land}"/></clipPath>`;
   h += `<path d="${land}" fill="#2a5b23" transform="translate(0 7)"/>`;
-  h += `<path d="${land}" fill="url(#grass)" stroke="#2f6d2a" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+  h += `<path d="${land}" fill="url(#grass)" stroke="#2f6d2a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
   h += `<g id="mask"></g>`;
   h += `<g id="ufs" style="display:none">${STATES.map((st,i)=>`<path d="${st.d}" fill="${i%2?'rgba(255,255,255,.10)':'rgba(11,31,58,.08)'}" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="5 3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join('')}<g id="uflab"></g></g>`;
   h += `<g id="reg"></g><g id="heat"></g>`;
@@ -50,8 +62,8 @@ function initMap(){
   svg.addEventListener('pointermove', e=>{
     if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
     const ctm = svg.getScreenCTM(), k = ctm ? 1/ctm.a : 1;
-    if (pinch && ptrs.size===2){ const [a,b]=[...ptrs.values()]; const d = Math.hypot(a.x-b.x,a.y-b.y); const p = toSvg({clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2}); zoomAt(clamp(pinch.w*pinch.d/d,60,640)/VB.w, p.x, p.y); moved = 99; return; }
-    if (drag){ const dx = e.clientX-drag.x, dy = e.clientY-drag.y; moved = Math.max(moved, Math.abs(dx)+Math.abs(dy)); if (moved>5){ svg.classList.add('drag'); setVB(clampVB({x:drag.vb.x-dx*k, y:drag.vb.y-dy*k, w:drag.vb.w, h:drag.vb.h})); } }
+    if (pinch && ptrs.size===2){ const [a,b]=[...ptrs.values()]; const d = Math.hypot(a.x-b.x,a.y-b.y); const p = toSvg({clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2}); zoomAt(clamp(pinch.w*pinch.d/d,60,MAXW)/VB.w, p.x, p.y); moved = 99; return; }
+    if (drag){ const dx = e.clientX-drag.x, dy = e.clientY-drag.y; moved = Math.max(moved, Math.abs(dx)+Math.abs(dy)); if (moved>5){ AT_HOME = false; svg.classList.add('drag'); setVB(clampVB({x:drag.vb.x-dx*k, y:drag.vb.y-dy*k, w:drag.vb.w, h:drag.vb.h})); } }
   });
   const up = e=>{
     ptrs.delete(e.pointerId); svg.classList.remove('drag');
@@ -64,16 +76,18 @@ function initMap(){
   document.getElementById('zin').onclick = ()=>zoomAt(1/1.6, VB.x+VB.w/2, VB.y+VB.h/2);
   document.getElementById('zout').onclick = ()=>zoomAt(1.6, VB.x+VB.w/2, VB.y+VB.h/2);
   document.getElementById('zreset').onclick = ()=>zoomTo(null);
-  addEventListener('resize', ()=>{ clearTimeout(redrawT); redrawT = setTimeout(drawDyn,150); });
+  // a área do mapa muda com a janela, o painel e os medidores: reenquadra o Brasil, ou só redesenha se o jogador deu zoom
+  const ro = new ResizeObserver(()=>{ if (AT_HOME) setVB(homeVB()); else { clearTimeout(redrawT); redrawT = setTimeout(drawDyn,110); } });
+  ro.observe(svg); ro.observe(document.getElementById('meters'));
 }
 function onSE(id){ if (!G || G.over) return; G.sel = id; openTab('local'); drawDyn(); if (VB.w>220) zoomTo(id); }
 const SLOTS = [[13,-3],[-13,-3],[0,10],[14,10],[-14,10],[0,-15],[26,3],[-26,3],[13,22],[-13,22]];
 function drawDyn(){
   const g = document.getElementById('dyn'), heat = document.getElementById('heat'), rg = document.getElementById('reg'); if (!g) return;
   const ctm = svgEl().getScreenCTM(), sc = ctm && ctm.a ? ctm.a : 1.08;
-  const u = 30*Math.pow(sc/1.08,0.72)/(14*sc), mr = 5/sc;
+  const u = 30*Math.pow(sc/1.08,0.72)/(14*sc), tiny = clamp(0.4+0.6*sc,0.62,1), mr = 5*tiny/sc;   // em tela pequena os marcadores encolhem para não encobrir o mapa
   const ul = document.getElementById('uflab'); if (ul) ul.innerHTML = SHOW_UF ? STATES.map(st=>`<text x="${st.c[0]}" y="${st.c[1]}" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-family="Lilita One,sans-serif" font-size="${(VB.w>300?15:13)/sc}" paint-order="stroke" stroke="#0b1f3a" stroke-width="${3/sc}" stroke-linejoin="round" opacity=".92">${st.s}</text>`).join('') : '';
-  rg.innerHTML = VB.w>300 && !SHOW_UF ? REG.map(([n,lo,la])=>`<text x="${px(lo)}" y="${py(la)}" text-anchor="middle" fill="#ffffff" fill-opacity=".55" font-family="Lilita One,sans-serif" font-size="${18/sc}" letter-spacing=".12em" stroke="#2f6d2a" stroke-opacity=".5" stroke-width="${2/sc}" paint-order="stroke">${n}</text>`).join('') : '';
+  rg.innerHTML = VB.w>300 && !SHOW_UF ? REG.map(([n,lo,la])=>`<text x="${px(lo)}" y="${py(la)}" text-anchor="middle" fill="#ffffff" fill-opacity=".55" font-family="Lilita One,sans-serif" font-size="${18*tiny/sc}" letter-spacing=".12em" stroke="#2f6d2a" stroke-opacity=".5" stroke-width="${2/sc}" paint-order="stroke">${n}</text>`).join('') : '';
   const E = G && !G.over ? env(G.t) : (G ? env(Math.min(G.t,15)) : null);
   heat.innerHTML = SUBS.filter(s=>s.f>=0.3).map(sb=>{
     const lvl = E ? clamp(E.share*sb.f/0.22,0,1) : 0.3;
@@ -83,7 +97,7 @@ function drawDyn(){
     return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#gHeat)" opacity="${(0.1+lvl*0.9).toFixed(2)}"/>`;
   }).join('');
   let h = '';
-  LNG.forEach(([lo,la,n])=>{ const x=px(lo), y=py(la), r=5/sc; h += `<polygon points="${x},${y-r} ${x+r},${y} ${x},${y+r} ${x-r},${y}" fill="#ff8a2a" stroke="#0b1f3a" stroke-width="${1.6/sc}"><title>Terminal de GNL ${esc(n)}</title></polygon>`; });
+  LNG.forEach(([lo,la,n])=>{ const x=px(lo), y=py(la), r=mr; h += `<polygon points="${x},${y-r} ${x+r},${y} ${x},${y+r} ${x-r},${y}" fill="#ff8a2a" stroke="#0b1f3a" stroke-width="${1.6/sc}"><title>Terminal de GNL ${esc(n)}</title></polygon>`; });
   const showLabels = VB.w <= 240, fs = 11.5/sc;
   SES.forEach(s=>{
     const x = px(s.lon), y = py(s.lat), sel = G && G.sel===s.id;

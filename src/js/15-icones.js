@@ -43,10 +43,12 @@ const SUNI = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#ffcf
 const WINDI = `<svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h7" fill="none" stroke="#2f72e8" stroke-width="2.6" stroke-linecap="round"/></svg>`;
 const MAPI = `<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="#86cf5a" stroke="#0b1f3a" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="#0b1f3a" stroke-width="1.4"/></svg>`;
 const UFI = `<svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 13h7v7H4z" fill="#fff" stroke="#0b1f3a" stroke-width="1.6" stroke-dasharray="3 1.5"/></svg>`;
+let LAYERS_OPEN = false;   // no celular as camadas ficam recolhidas num botão só
 function renderLayers(){
-  const el = document.getElementById('layers');
-  el.innerHTML = [['none','Terreno',MAPI],['sun','Sol',SUNI],['wind','Vento',WINDI]].map(([k,l,ic])=>`<button data-mask="${k}" aria-pressed="${MASK===k}" aria-label="${l}" title="${l}">${ic}<span>${l}</span></button>`).join('') + `<button data-uf="1" aria-pressed="${SHOW_UF}" aria-label="Estados" title="Estados">${UFI}<span>Estados</span></button>`;
-  el.querySelectorAll('[data-mask]').forEach(b=>b.onclick=()=>{ MASK = b.dataset.mask; applyMask(); renderLayers(); });
+  const el = document.getElementById('layers'); el.classList.toggle('open', LAYERS_OPEN);
+  el.innerHTML = `<button class="laytog" aria-expanded="${LAYERS_OPEN}" aria-label="Camadas do mapa" title="Camadas do mapa">${{none:MAPI,sun:SUNI,wind:WINDI}[MASK]}</button>` + [['none','Terreno',MAPI],['sun','Sol',SUNI],['wind','Vento',WINDI]].map(([k,l,ic])=>`<button data-mask="${k}" aria-pressed="${MASK===k}" aria-label="${l}" title="${l}">${ic}<span>${l}</span></button>`).join('') + `<button data-uf="1" aria-pressed="${SHOW_UF}" aria-label="Estados" title="Estados">${UFI}<span>Estados</span></button>`;
+  el.querySelector('.laytog').onclick = ()=>{ LAYERS_OPEN = !LAYERS_OPEN; renderLayers(); };
+  el.querySelectorAll('[data-mask]').forEach(b=>b.onclick=()=>{ MASK = b.dataset.mask; LAYERS_OPEN = false; applyMask(); renderLayers(); });
   el.querySelector('[data-uf]').onclick = ()=>{ SHOW_UF = !SHOW_UF; applyMask(); renderLayers(); };
 }
 function applyMask(){

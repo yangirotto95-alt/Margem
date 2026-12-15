@@ -233,7 +233,7 @@ function techIcon(tech){
 }
 function dioramaSVG(p){
   const o = specOf(p, true), W = 320, H = 180;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(TECH[p.tech].n)} em ${esc(SE[p.se].n)}${isOp(p)?'':', em obra'}"><defs><linearGradient id="dsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd6ff"/><stop offset="1" stop-color="#e3f4ff"/></linearGradient></defs>
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(TECH[p.tech].n)} em ${esc(SE[p.se].n)}${isOp(p)?'':', em obra'}"><defs><linearGradient id="dsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd6ff"/><stop offset="1" stop-color="#e3f4ff"/></linearGradient></defs>
     <rect width="${W}" height="${H}" fill="url(#dsky)"/><ellipse cx="${W/2}" cy="${H-8}" rx="${W*0.62}" ry="62" fill="#86cf5a"/><ellipse cx="${W/2}" cy="${H-8}" rx="${W*0.62}" ry="62" fill="none" stroke="#6cb944" stroke-width="3"/>
     <circle cx="${W-34}" cy="30" r="14" fill="#ffe46b" opacity="${p.tech==='solar'||p.hs?1:.6}"/>
     ${sceneSVG(o, W, H-6, 10)}</svg>`;

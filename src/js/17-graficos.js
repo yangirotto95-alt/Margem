@@ -14,7 +14,7 @@ function chartFrame(id, W, H, body, label){
 
 // ---------- Curva do pato ----------
 function duckSVG(M, M0){
-  const W=360, H=236, ml=30, mr=74, mt=14, mb=24, Hs = M.H;
+  const W=360, H=236, ml=30, mr=88, mt=14, mb=24, Hs = M.H;
   const top = Hs.map(o=>o.B+o.W+o.S+o.dis);
   const ymax0 = Math.max(...top, ...Hs.map(o=>o.A)), ymin0 = Math.min(0, ...Hs.map(o=>o.net));
   const st = niceStep(ymax0-ymin0, 4), ymax = Math.ceil(ymax0/st)*st, ymin = Math.floor(ymin0/st)*st;
