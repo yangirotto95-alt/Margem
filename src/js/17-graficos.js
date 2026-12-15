@@ -2,18 +2,19 @@
 // ===================== Gráficos =====================
 // Regras de desenho: um eixo por gráfico, rótulos diretos nas linhas, grade discreta,
 // texto grande o bastante para o celular e um leitor (toque ou arraste) que mostra os valores.
-let CHS = {sem:null, you:true};          // estado dos botões da curva do pato
+let CHS = {sem:null, sim:'now'};         // curva do pato: estação e o que está sendo testado ('now', 'none' ou o id de uma carta)
+const CHI = {duck:18};                    // ponto lido em cada gráfico (hora ou semestre)
 const CHD = {};                           // dados de cada gráfico para o leitor
 const CF = 'font-family="Nunito,sans-serif" font-weight="800"';
 const TX = (x,y,t,o={}) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" ${CF} font-size="${o.fs||12}" fill="${o.fill||'#9fb8d4'}" text-anchor="${o.a||'start'}"${o.stroke?` paint-order="stroke" stroke="#0b1f3a" stroke-width="3.5" stroke-linejoin="round"`:''}>${t}</text>`;
 const PTS = (arr, X, Y) => arr.map((v,i)=>`${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('L');
 function niceStep(range, n){ const r = range/n, p = Math.pow(10, Math.floor(Math.log10(r))), m = r/p; return (m<=1.5?1:m<=3?2:m<=7?5:10)*p; }
 function chartFrame(id, W, H, body, label){
-  return `<div class="chwrap"><svg viewBox="0 0 ${W} ${H}" data-chart="${id}" role="img" aria-label="${esc(label)}">${body}<line class="xh" x1="0" x2="0" y1="0" y2="0" visibility="hidden"/></svg><div class="chtip" hidden></div></div>`;
+  return `<div class="chwrap"><svg viewBox="0 0 ${W} ${H}" data-chart="${id}" role="img" aria-label="${esc(label)}">${body}<line class="xh" x1="0" x2="0" y1="0" y2="0" visibility="hidden"/></svg><div class="chread" aria-live="polite"></div></div>`;
 }
 
 // ---------- Curva do pato ----------
-function duckSVG(M, M0){
+function duckSVG(M, M0, refName){
   const W=360, H=236, ml=30, mr=88, mt=14, mb=24, Hs = M.H;
   const top = Hs.map(o=>o.B+o.W+o.S+o.dis);
   const ymax0 = Math.max(...top, ...Hs.map(o=>o.A)), ymin0 = Math.min(0, ...Hs.map(o=>o.net));
@@ -37,7 +38,7 @@ function duckSVG(M, M0){
   s += line(o=>o.net, '#0b1f3a', 6) + line(o=>o.net, '#ff9f1a', 3.2);
   // rótulos diretos no fim das linhas, afastados para não colidir
   const ends = [[Hs[23].L,'Carga','#fff'],[Hs[23].net,'Carga líquida','#ffb347'],[Hs[23].A,'+ exportação','#cfe0f3']];
-  if (M0) ends.push([M0.H[23].net,'sem você','#fff']);
+  if (M0) ends.push([M0.H[23].net,refName,'#fff']);
   ends.sort((a,b)=>b[0]-a[0]); let last = -1e9;
   ends.forEach(e=>{ let y = Y(e[0])+4; if (y < last+14) y = last+14; last = y; s += TX(W-mr+5, y, e[1], {fill:e[2], fs:11.5}); });
   // anotações didáticas: barriga e pescoço do pato
@@ -48,30 +49,45 @@ function duckSVG(M, M0){
   const defs = `<defs><pattern id="dkHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="rgba(239,74,60,.35)"/><line x1="0" y1="0" x2="0" y2="6" stroke="#ef4a3c" stroke-width="3"/></pattern>
     <pattern id="dkCharge" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="6" height="6" fill="rgba(102,224,90,.35)"/><line x1="0" y1="0" x2="0" y2="6" stroke="#66e05a" stroke-width="2.4"/></pattern></defs>`;
   CHD.duck = {x:Hs.map((o,i)=>X(i)), y0:mt, y1:H-mb, rows:Hs.map((o,i)=>({h:`${String(i).padStart(2,'0')}h`, v:[
-    ['Carga', o.L, '#fff'], ['Eólica', o.W, 'var(--c-wind)'], ['Solar', o.S, 'var(--c-solar)'],
-    [o.dis>0.01?'Baterias entregando':'Baterias carregando', o.dis>0.01?o.dis:o.ch, 'var(--c-bessline)'],
-    ['Vertido', o.cut, '#ef4a3c'], ['Carga líquida', o.net, '#ff9f1a'], ...(M0?[['sem você', M0.H[i].net, '#cfe0f3']]:[])]}))};
+    ['Carga', o.L, '#fff'], ['Carga líquida', o.net, '#ff9f1a'], ['Vertido', o.cut, '#ef4a3c'],
+    ['Eólica', o.W, 'var(--c-wind)'], ['Solar', o.S, 'var(--c-solar)'], ['Baterias', o.dis>0.01?o.dis:o.ch>0.05?-o.ch:0, 'var(--c-bessline)'],
+    ['Hidro mín.', o.B, '#8c9bb0'], ...(M0?[['Líquida '+refName, M0.H[i].net, '#cfe0f3']]:[])]}))};
   return chartFrame('duck', W, H, defs+s, 'Curva do pato do Nordeste: carga, geração por fonte, carga líquida e vertimento por hora');
+}
+// Roda o sistema como se a carta já estivesse pronta hoje
+function withCard(c, fn){ G.projects.push({...cardProject(c), left:0}); try { return fn(); } finally { G.projects.pop(); } }
+const TNAME = {solar:'Solar',wind:'Eólica',bess:'Bateria',gas:'Térmica'};
+function simBox(c){
+  const now = {cut:curtYear(G.t)*100, risk:riskMeter(G.t)}, w = withCard(c, ()=>({cut:curtYear(G.t)*100, risk:riskMeter(G.t)}));
+  const st = cardStats(c), ne = SUB[SUBOF[c.se]].ne, ok = G.actions>=1 && G.cash>=st.p.equity;
+  const say = !ne && c.tech!=='gas' ? 'Fica fora do Nordeste: a curva acima não muda.' + (c.tech==='bess'?' Ainda assim, segura a ponta do sistema.':'')
+    : {solar:'Gera ao meio-dia, quando já sobra sol: a barriga do pato afunda e a ponta não melhora.', wind:'Gera mais à noite: ajuda um pouco na ponta, mas soma energia quando já sobra.',
+       bess:'Guarda a sobra do meio-dia e devolve na rampa: alivia a barriga e o pescoço do pato.', gas:'Não mexe na curva, mas entrega potência firme na ponta e reduz o apagão.'}[c.tech];
+  const row = (n,a,b,d)=>`<div>${n}<b>${fmt(a,d)}% → ${fmt(b,d)}%</b><em class="${Math.abs(b-a)<0.005?'':b>a?'up':'dn'}">${Math.abs(b-a)<0.005?'não muda':`${b>a?'piora':'melhora'} ${fmt(Math.abs(b-a),d)} p.p.`}</em></div>`;
+  return `<div class="simres"><p>${say}</p><div class="callouts">${row('Energia vertida',now.cut,w.cut,2)}${row('Risco de apagão',now.risk,w.risk,1)}</div>
+    <div class="cfoot"><span>Efeito com a obra pronta (${st.p.left} sem)</span><button class="btn sm" data-inv="${c.id}" ${ok?'':'disabled'}>${G.actions<1?'Sem ações':!ok?'Sem caixa':`Investir ${money(st.p.equity)}`}</button></div></div>`;
 }
 function duckBox(){
   const t = G.over ? Math.min(G.t,15) : G.t, y0 = t - t%2;
-  const sem = CHS.sem===null ? t%2 : CHS.sem;
-  const M = neModel(y0+sem, sem), hasAssets = ops().length>0;
-  const M0 = CHS.you && hasAssets ? null : hasAssets ? neModel(y0+sem, sem, {noPlayer:true}) : null;
-  const d = (a,b,u,dig=0) => M0 ? `<em class="${a-b>0?'up':'dn'}">${a-b>=0?'+':'−'}${fmt(Math.abs(a-b),dig)}${u} sem você</em>` : '';
-  return `<div class="box dark chart"><span class="ribbon">Um dia no Nordeste · ${2027+Math.floor(t/2)}</span>
-    <p class="chsub">Quanto se consome e de onde vem a energia, hora a hora (GW). Toque no gráfico para ler os valores.</p>
-    <div class="row chctl"><div class="seg dk" role="group" aria-label="Estação">${[[0,'1º sem · seco'],[1,'2º sem · ventos']].map(([v,l])=>`<button data-chsem="${v}" aria-pressed="${sem===v}">${l}</button>`).join('')}</div>
-    ${hasAssets?`<div class="seg dk" role="group" aria-label="Comparar">${[[true,'Hoje'],[false,'Sem você']].map(([v,l])=>`<button data-chyou="${v}" aria-pressed="${CHS.you===v}">${l}</button>`).join('')}</div>`:''}</div>
-    ${duckSVG(M, M0)}
-    <div class="legend"><span><i style="background:#6f7f95"></i>Hidro mín.</span><span><i style="background:var(--c-wind)"></i>Eólica</span><span><i style="background:var(--c-solar)"></i>Solar</span><span><i style="background:var(--c-bessline)"></i>Baterias</span><span><i style="background:repeating-linear-gradient(45deg,#ef4a3c 0 2px,transparent 2px 5px)"></i>Vertido</span></div>
-    <div class="callouts"><div>Vertido no dia<b>${fmt(M.share*100,1)}%</b>${d(M.share*100, M0?M0.share*100:0,' p.p.',1)}</div><div>Rampa da tarde<b>+${fmt(M.ramp,1)} GW em 3 h</b>${d(M.ramp, M0?M0.ramp:0,' GW',1)}</div><div>Solar / eólica no NE<b>${fmt(M.scap,0)} / ${fmt(M.wcap,0)} GW</b></div><div>Exportação máxima<b>${fmt(M.exp,1)} GW</b></div></div>
-    ${M0?`<p class="chnote">A linha tracejada branca é a carga líquida sem os seus ativos. A diferença é o seu impacto no sistema.</p>`:''}</div>`;
+  const sem = CHS.sem===null ? t%2 : CHS.sem, hasAssets = ops().length>0;
+  const card = G.over ? null : G.cards.find(c=>c.id===CHS.sim);
+  if (!card && !(CHS.sim==='none' && hasAssets)) CHS.sim = 'now';
+  const base = neModel(y0+sem, sem), M = card ? withCard(card, ()=>neModel(y0+sem, sem)) : base;
+  const M0 = card ? base : CHS.sim==='none' ? neModel(y0+sem, sem, {noPlayer:true}) : null, ref = card ? 'hoje' : 'sem você';
+  const d = (a,b,u) => { if (!M0) return ''; const x = a-b; return `<em class="${Math.abs(x)<0.05?'':x>0?'up':'dn'}">${Math.abs(x)<0.05?'igual':`${x>0?'+':'−'}${fmt(Math.abs(x),1)}${u}`} ${card?'com a carta':'por sua causa'}</em>`; };
+  return `<div class="box dark chart"><span class="ribbon">Teste antes de investir · ${2027+Math.floor(t/2)}</span>
+    <p class="chsub">Este é um dia no Nordeste. Escolha uma carta e veja o que ela faz com a sobra do meio-dia e com a falta da noite.</p>
+    <div class="sims" role="group" aria-label="O que testar"><button data-sim="now" aria-pressed="${CHS.sim==='now'}"><b>Hoje</b><small>sem carta nova</small></button>${hasAssets?`<button data-sim="none" aria-pressed="${CHS.sim==='none'}"><b>Seu impacto</b><small>com e sem você</small></button>`:''}${G.over?'':G.cards.map(c=>`<button data-sim="${c.id}" aria-pressed="${card===c}"><b><i style="background:var(--c-${c.tech})"></i>${TNAME[c.tech]} ${c.mw} MW</b><small>${esc(SE[c.se].n)}</small></button>`).join('')}</div>
+    ${card?simBox(card):''}
+    <div class="row chctl"><div class="seg dk" role="group" aria-label="Estação">${[[0,'1º sem · seco'],[1,'2º sem · ventos']].map(([v,l])=>`<button data-chsem="${v}" aria-pressed="${sem===v}">${l}</button>`).join('')}</div></div>
+    ${duckSVG(M, M0, ref)}
+    <div class="callouts"><div>Vertido no dia<b>${fmt(M.share*100,1)}%</b>${d(M.share*100, M0?M0.share*100:0,' p.p.')}</div><div>Rampa da tarde<b>+${fmt(M.ramp,1)} GW em 3 h</b>${d(M.ramp, M0?M0.ramp:0,' GW')}</div></div>
+    ${M0?`<p class="chnote">Linha tracejada branca: a carga líquida ${ref}.</p>`:''}</div>`;
 }
 
 // ---------- Medidores ao longo da partida ----------
 function metersSVG(){
-  const W=360, H=190, ml=34, mr=88, mt=12, mb=24, n=16;
+  const W=360, H=190, ml=40, mr=88, mt=12, mb=24, n=16;
   const mh = (G.mh||[]).filter(m=>m.t<16);
   const X = i => ml + i/(n-1)*(W-ml-mr), Y = v => mt + (100-v)/100*(H-mt-mb);
   let s = `<rect x="${ml}" y="${Y(100)}" width="${W-ml-mr}" height="${Y(85)-Y(100)}" fill="rgba(239,74,60,.18)"/>` + TX(ml+4, Y(100)+11, 'zona de perigo', {fill:'#ff8f80', fs:10.5});
@@ -116,7 +132,7 @@ function barsSVG(id, vals, opts){
     const a = val>0 ? up : dn, b = a+val; if (val>0) up=b; else dn=b;
     const y = Y(Math.max(a,b)), h = Math.max(1, Math.abs(Y(a)-Y(b)));
     s += `<rect x="${(X(i)+bw*0.18).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw*0.64).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${col}" stroke="#0b1f3a" stroke-width="1.2"/>`; }); });
-  CHD[id] = {x:vals.map((v,i)=>X(i)+bw/2), y0:mt, y1:H-mb, band:bw, rows:vals.map(v=>({h:v.h, v:v.parts.filter(p=>p[1]).map(p=>[p[0],p[1],p[2],opts.unit]).concat(v.extra||[])}))};
+  CHD[id] = {x:vals.map((v,i)=>X(i)+bw/2), y0:mt, y1:H-mb, band:bw, rows:vals.map(v=>({h:v.h, v:v.parts.map(p=>[p[0],p[1],p[2],opts.unit]).concat(v.extra||[])}))};
   return chartFrame(id, W, H, s, opts.label);
 }
 function energyBox(){
@@ -126,8 +142,7 @@ function energyBox(){
   const vals = hs.map(h=>({h:semName(h.t), parts:K.map(([k,n])=>[n, h.gen[k]/1000, `var(--c-${k})`])}));
   return `<div class="box dark chart"><span class="ribbon blue">Sua energia por semestre</span>
     <p class="chsub">TWh entregues pelos seus ativos, por fonte.</p>
-    ${barsSVG('energy', vals, {min:0.5, unit:' TWh', tick:v=>fmt(v,v<2?1:0), label:'Energia entregue por fonte a cada semestre'})}
-    <div class="legend">${K.map(([k,n])=>`<span><i style="background:var(--c-${k})"></i>${n}</span>`).join('')}</div></div>`;
+    ${barsSVG('energy', vals, {min:0.5, unit:' TWh', tick:v=>fmt(v,v<2?1:0), label:'Energia entregue por fonte a cada semestre'})}</div>`;
 }
 function cashBox(){
   const hs = G.hist||[];
@@ -139,31 +154,27 @@ function cashBox(){
 }
 
 // ---------- Leitor (toque/arraste) ----------
+// Os valores ficam numa faixa fixa embaixo do gráfico, que também serve de legenda: nada cobre o desenho.
 function bindCharts(){
-  document.querySelectorAll('[data-chsem]').forEach(b=>b.onclick=()=>{ CHS.sem=+b.dataset.chsem; renderSide(); });
-  document.querySelectorAll('[data-chyou]').forEach(b=>b.onclick=()=>{ CHS.you = b.dataset.chyou==='true'; renderSide(); });
+  const keep = ()=>{ const sc = document.getElementById('side'), y = sc.scrollTop; renderSide(); sc.scrollTop = y; };
+  document.querySelectorAll('[data-chsem]').forEach(b=>b.onclick=()=>{ CHS.sem=+b.dataset.chsem; keep(); });
+  document.querySelectorAll('.sims [data-sim]').forEach(b=>b.onclick=()=>{ const v=b.dataset.sim; CHS.sim = v==='now'||v==='none' ? v : +v; keep(); });
   document.querySelectorAll('svg[data-chart]').forEach(svg=>{
-    const D = CHD[svg.dataset.chart]; if (!D || !D.x.length) return;
-    const wrap = svg.parentNode, tip = wrap.querySelector('.chtip'), xh = svg.querySelector('.xh');
-    const show = e=>{
+    const id = svg.dataset.chart, D = CHD[id]; if (!D || !D.x.length) return;
+    const out = svg.parentNode.querySelector('.chread'), xh = svg.querySelector('.xh');
+    const show = i=>{
+      xh.setAttribute('x1', D.x[i]); xh.setAttribute('x2', D.x[i]); xh.setAttribute('y1', D.y0); xh.setAttribute('y2', D.y1); xh.setAttribute('visibility','visible');
+      const r = D.rows[i];
+      out.innerHTML = `<b>${esc(r.h)}<small>toque no gráfico para mudar</small></b>` + r.v.map(([n,v,col,u])=>`<div><i style="background:${col}"></i><span>${esc(n)}</span><strong>${u===''?money(v):fmt(v, Math.abs(v)<1&&u===' TWh'?2:Math.abs(v)<10?1:0)+(u===undefined?' GW':u)}</strong></div>`).join('');
+    };
+    const pick = e=>{
       const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
       const p = pt.matrixTransform(svg.getScreenCTM().inverse());
       let i = 0; D.x.forEach((x,j)=>{ if (Math.abs(x-p.x) < Math.abs(D.x[i]-p.x)) i=j; });
-      xh.setAttribute('x1', D.x[i]); xh.setAttribute('x2', D.x[i]); xh.setAttribute('y1', D.y0); xh.setAttribute('y2', D.y1); xh.setAttribute('visibility','visible');
-      const r = D.rows[i]; tip.textContent = '';
-      const hd = document.createElement('b'); hd.textContent = r.h; tip.appendChild(hd);
-      r.v.forEach(([n,v,col,u])=>{ const row = document.createElement('div'), k = document.createElement('i'), val = document.createElement('strong'), lab = document.createElement('span');
-        k.style.background = col; val.textContent = (u===''?money(v):fmt(v, Math.abs(v)<10?1:0)+(u===undefined?' GW':u)); lab.textContent = n;
-        row.append(k, val, lab); tip.appendChild(row); });
-      tip.hidden = false;
-      // o quadro fica no canto oposto ao do leitor, para não cobrir o ponto lido
-      const right = D.x[i]/svg.viewBox.baseVal.width < 0.5;
-      tip.style.left = right ? '' : '4px'; tip.style.right = right ? '4px' : '';
+      CHI[id] = id==='duck' || i<D.x.length-1 ? i : undefined; show(i);   // no último semestre, acompanha os próximos
     };
-    const hide = ()=>{ tip.hidden = true; xh.setAttribute('visibility','hidden'); };
-    svg.onpointerdown = e=>{ show(e); };
-    svg.onpointermove = e=>{ if (e.pointerType==='mouse' || e.buttons) show(e); };
-    svg.onpointerleave = e=>{ if (e.pointerType==='mouse') hide(); };
-    svg.onpointerup = e=>{ if (e.pointerType!=='mouse') setTimeout(hide, 1800); };
+    show(Math.min(CHI[id] ?? D.x.length-1, D.x.length-1));
+    svg.onpointerdown = pick;
+    svg.onpointermove = e=>{ if (e.pointerType==='mouse' || e.buttons) pick(e); };
   });
 }

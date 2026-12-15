@@ -48,9 +48,10 @@ function renderLayers(){
   const el = document.getElementById('layers'); el.classList.toggle('open', LAYERS_OPEN);
   el.innerHTML = `<button class="laytog" aria-expanded="${LAYERS_OPEN}" aria-label="Camadas do mapa" title="Camadas do mapa">${{none:MAPI,sun:SUNI,wind:WINDI}[MASK]}</button>` + [['none','Terreno',MAPI],['sun','Sol',SUNI],['wind','Vento',WINDI]].map(([k,l,ic])=>`<button data-mask="${k}" aria-pressed="${MASK===k}" aria-label="${l}" title="${l}">${ic}<span>${l}</span></button>`).join('') + `<button data-uf="1" aria-pressed="${SHOW_UF}" aria-label="Estados" title="Estados">${UFI}<span>Estados</span></button>`;
   el.querySelector('.laytog').onclick = ()=>{ LAYERS_OPEN = !LAYERS_OPEN; renderLayers(); };
-  el.querySelectorAll('[data-mask]').forEach(b=>b.onclick=()=>{ MASK = b.dataset.mask; LAYERS_OPEN = false; applyMask(); renderLayers(); });
+  el.querySelectorAll('[data-mask]').forEach(b=>b.onclick=()=>setMask(b.dataset.mask));
   el.querySelector('[data-uf]').onclick = ()=>{ SHOW_UF = !SHOW_UF; applyMask(); renderLayers(); };
 }
+function setMask(k){ MASK = k; LAYERS_OPEN = false; applyMask(); renderLayers(); if (AT_HOME) setVB(homeVB()); }
 function applyMask(){
   const g = document.getElementById('mask'), leg = document.getElementById('maskleg');
   g.innerHTML = MASK==='none' ? '' : `<image href="${maskURL(MASK)}" x="0" y="0" width="600" height="600" preserveAspectRatio="none" clip-path="url(#brclip)" opacity=".88"/>`;
@@ -58,7 +59,7 @@ function applyMask(){
   if (MASK==='none'){ leg.hidden = true; } else {
     const R0 = RAMP[MASK], grad = R0.stops.map(([v,c])=>`rgb(${c}) ${((v-R0.lo)/(R0.hi-R0.lo)*100).toFixed(0)}%`).join(',');
     leg.hidden = false;
-    leg.innerHTML = `${R0.name}<div class="grad" style="background:linear-gradient(90deg,${grad})"></div><div class="ticks">${R0.ticks.map(t=>`<span>${fmt(t,1)}</span>`).join('')}</div><div style="font-size:10.5px;color:#cfe0f3">${R0.unit} · valores típicos regionais</div>`;
+    leg.innerHTML = `<span class="mname">${R0.name}, ${R0.unit.split(' a ')[0]}</span><div class="grad" style="background:linear-gradient(90deg,${grad})"></div><div class="ticks">${R0.ticks.map(t=>`<span>${fmt(t,1)}</span>`).join('')}</div><p><b>★ melhores locais.</b> Toque num ponto para prospectar.</p>`;
   }
   const uf = document.getElementById('ufs'); uf.style.display = SHOW_UF ? '' : 'none';
   drawDyn();

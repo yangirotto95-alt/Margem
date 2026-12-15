@@ -56,7 +56,8 @@ JavaScript puro, sem framework e sem bundler. Os módulos em `src/js/` são scri
 
 - Estilo de jogo mobile tipo Clash Royale: painéis fixos, barra de recursos no topo, navegação inferior. Fontes Lilita One + Nunito. Visual único claro, sem tema escuro, por escolha.
 - Visual leve (pedido do Yan em dez/2026: o anterior estava grosseiro e escondia a tela): superfícies brancas, contorno fino, sombra suave, sem contorno preto no texto. No celular o painel divide a tela com o mapa, que sempre mostra o Brasil inteiro; a seta ou o arraste do cabeçalho amplia o painel. Ao criar telas novas, manter esse padrão compacto.
-- Cada semestre começa numa fase de planejamento com o relógio parado (escolha do Yan em dez/2026, para dar tempo de analisar gráficos e carteira). Ao apertar COMEÇAR, o semestre corre em tempo real (40 s em 1×): obras andam e as cartas somem no fim. O jogador pode desligar o planejamento no menu (fica salvo em localStorage) e aí o jogo segue direto de um semestre para o outro. O minigame do LRCAP também pausa o relógio.
+- O relógio corre sozinho (40 s por semestre em 1×) e para só com as abas Talentos ou Mercado abertas, na pausa e no minigame do LRCAP (`held()` em 12-tempo-real.js). Escolha do Yan em 15/12/2026; substituiu a fase de planejamento com botão COMEÇAR.
+- Gráficos e camadas precisam servir a uma decisão (o Yan não achava função neles): no Mercado dá para testar uma carta na curva do pato antes de investir; nas camadas Sol e Vento dá para prospectar um local (uma vez por semestre, R$ 5 mi, `PROSP`) e receber uma carta nele. A leitura dos gráficos fica numa faixa embaixo, nunca sobre o desenho.
 - Apagão e vertimento nunca podem surpreender: o medidor mostra a previsão do fim do semestre e a derrota explica a causa parcela por parcela.
 - Cartas aparecem em painel para o jogador pensar (nada de "bolhas" de dinheiro para clicar).
 - Feedback do Yan: técnico demais fica chato. Manter lúdico, com a engenharia no minigame.

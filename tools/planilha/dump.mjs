@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
+const root = path.resolve(import.meta.dirname, '../..');
 const files = ['01-dados-mundo.js', '02-regras.js', '03-utilidades.js', '10-eventos.js'];
 const ctx = { matchMedia: undefined, localStorage: undefined, console };
 vm.createContext(ctx);

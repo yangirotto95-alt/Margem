@@ -19,7 +19,7 @@ const BRBOX = (()=>{ const X = BR.map(p=>px(p[0])), Y = BR.map(p=>py(p[1])); ret
 function homeVB(){
   const r = svgEl().getBoundingClientRect(), mt = document.getElementById('meters').offsetHeight;
   if (!r.width || !r.height) return {...VB0};
-  const top = mt ? mt+18 : 12, bot = innerWidth<=980 && G && PANEL_OPEN ? 26 : 30, side = 14, B = BRBOX;
+  const top = mt ? mt+18 : 12, bot = innerWidth<=980 && G && PANEL_OPEN ? (MASK==='none'?26:64) : 30, side = 14, B = BRBOX;
   const sc = Math.min((r.width-2*side)/(B.x1-B.x0), Math.max(60,r.height-top-bot)/(B.y1-B.y0));
   const w = Math.min(r.width,r.height)/sc; MAXW = Math.max(640,w);
   return {x:(B.x0+B.x1)/2-w/2, y:(B.y0+B.y1)/2-((top+r.height-bot)/2-r.height/2)/sc-w/2, w, h:w};
@@ -99,16 +99,20 @@ function drawDyn(){
   let h = '';
   LNG.forEach(([lo,la,n])=>{ const x=px(lo), y=py(la), r=mr; h += `<polygon points="${x},${y-r} ${x+r},${y} ${x},${y+r} ${x-r},${y}" fill="#ff8a2a" stroke="#0b1f3a" stroke-width="${1.6/sc}"><title>Terminal de GNL ${esc(n)}</title></polygon>`; });
   const showLabels = VB.w <= 240, fs = 11.5/sc;
+  // camada de sol ou vento: destaca os 6 melhores locais com margem e apaga os que não servem
+  const rk = MASK==='none' ? null : prospRank(MASK==='sun'?'solar':'wind').map(s=>s.id), rkey = MASK==='sun'?'ghi':'v', put = [];
   SES.forEach(s=>{
     const x = px(s.lon), y = py(s.lat), sel = G && G.sel===s.id;
     const free = G ? G.free[s.id] : s.m, mine = G ? G.projects.filter(p=>p.se===s.id).length : 0;
-    const col = free>=50 ? '#3fc6ff' : '#9aa9b8';
+    const pos = rk ? rk.indexOf(s.id) : -1, top = rk && pos>=0 && pos<6, col = rk ? (top?'#ffffff':pos>=0?'#3fc6ff':'#9aa9b8') : free>=50 ? '#3fc6ff' : '#9aa9b8';
     h += `<g class="se" data-id="${s.id}" tabindex="0" role="button" aria-label="${esc(s.n)}, ${s.uf}: ${free} MW de margem livre" style="cursor:pointer">`;
     h += `<title>${esc(s.n)} (${s.uf}) · margem livre ${free} MW · irradiação ${fmt(s.ghi,1)} kWh/m²/dia · vento ${fmt(s.v,1)} m/s${s.gas?' · gás':''}</title>`;
     h += `<circle cx="${x}" cy="${y}" r="${mr*3.4}" fill="transparent"/>`;
     if (sel) h += `<circle cx="${x}" cy="${y}" r="${mr*2.6}" fill="rgba(255,207,63,.35)" stroke="#ffcf3f" stroke-width="${mr*0.5}"/>`;
     h += `<rect x="${x-mr}" y="${y-mr}" width="${mr*2}" height="${mr*2}" rx="${mr*0.3}" transform="rotate(45 ${x} ${y})" fill="${col}" stroke="#0b1f3a" stroke-width="${mr*0.45}"/>`;
     if (s.gas) h += `<circle cx="${x+mr*1.6}" cy="${y-mr*1.6}" r="${mr*0.65}" fill="#ff8a2a" stroke="#0b1f3a" stroke-width="${mr*0.3}"/>`;
+    if (top) h += `<text x="${x}" y="${y+mr*0.62}" text-anchor="middle" font-size="${mr*1.9}" fill="#d98a00">★</text>`;
+    if (top && !put.some(q=>Math.abs(q[0]-x)<24/sc && Math.abs(q[1]-y)<20/sc)) { put.push([x,y]); h += `<text x="${x}" y="${y-mr*1.9}" text-anchor="middle" fill="#fff" font-family="Lilita One,sans-serif" font-size="${11.5/sc}" paint-order="stroke" stroke="#0b1f3a" stroke-width="${3/sc}" stroke-linejoin="round">${fmt(s[rkey],1)}</text>`; }
     if (showLabels || sel || (mine && VB.w<=420)) h += `<text x="${x}" y="${y+mr*3.8}" text-anchor="middle" fill="#fff" font-family="Nunito,sans-serif" font-weight="900" font-size="${fs}" paint-order="stroke" stroke="#0b1f3a" stroke-width="${fs*0.32}" stroke-linejoin="round">${esc(s.n)}${showLabels?` · ${free} MW`:''}</text>`;
     h += `</g>`;
   });

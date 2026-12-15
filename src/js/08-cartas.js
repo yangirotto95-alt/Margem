@@ -9,13 +9,15 @@ function dealCards(){
   want.forEach(tech=>{ const c = makeCard(tech); if (c && !cards.some(x=>x.se===c.se && x.tech===c.tech)) cards.push(c); });
   G.cards = cards;
 }
-function makeCard(tech){
+// seId: local escolhido pelo jogador na prospecção; sem ele, o local é sorteado
+function makeCard(tech, seId){
   let pool = SES.filter(s=>G.free[s.id]>=50);
   let w;
-  if (tech==='solar'){ pool = pool.filter(s=>s.ghi>=4.8); w = s=>Math.pow(s.ghi-4.4,2.2); }
-  else if (tech==='wind'){ pool = pool.filter(s=>s.v>=6.0); w = s=>Math.pow(s.v-5.5,2); }
+  if (tech==='solar'){ pool = pool.filter(s=>s.ghi>=PROSP.sun); w = s=>Math.pow(s.ghi-4.4,2.2); }
+  else if (tech==='wind'){ pool = pool.filter(s=>s.v>=PROSP.wind); w = s=>Math.pow(s.v-5.5,2); }
   else if (tech==='bess'){ w = s=>0.4+SUB[SUBOF[s.id]].f; }
   else { pool = pool.filter(s=>s.gas); w = ()=>1; }
+  if (seId) pool = pool.filter(s=>s.id===seId);
   if (!pool.length) return null;
   const tot = pool.reduce((a,s)=>a+w(s),0); let r = rng()*tot, s = pool[0];
   for (const q of pool){ r -= w(q); if (r<=0){ s=q; break; } }
@@ -50,4 +52,8 @@ function cardStats(c){
   const gen = (c.tech==='solar'||c.tech==='wind') ? c.mw*c.fc*8760*(1-lossOf(p,E))/1000 : null;
   return {p, f, npv, gen, cashY:(f.net0-f.ds)};
 }
-
+// Locais bons para prospectar, do melhor para o pior: recurso suficiente e margem para pelo menos 50 MW
+function prospRank(tech){
+  const k = tech==='solar'?'ghi':'v', min = tech==='solar'?PROSP.sun:PROSP.wind;
+  return SES.filter(s=>s[k]>=min && (G?G.free[s.id]:s.m)>=50).sort((a,b)=>b[k]-a[k]);
+}

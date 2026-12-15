@@ -44,4 +44,5 @@ const UPS = {
  gas:  [{k:'cc',s:'Ciclo comb.',n:'Fechar ciclo combinado',d:'Turbina a vapor: CO₂ 38% menor e custo variável menor.',capex:p=>p.mw*1.6},
         {k:'bio',s:'Biometano',n:'Blend biometano/H₂',d:'CO₂ 20% menor; custo fixo +R$ 50 mil/MW.ano.',capex:p=>p.mw*0.3}]
 };
-
+// Prospecção: uma vez por semestre o jogador paga um estudo e recebe uma carta solar ou eólica no local que escolher no mapa
+const PROSP = {cost:5, sun:4.8, wind:6.0}; // R$ mi; recurso mínimo em kWh/m²/dia e m/s

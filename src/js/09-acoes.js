@@ -11,6 +11,15 @@ function invest(cardId){
   pushNews(`${semName(G.t)}: você iniciou ${TECH[c.tech].n.toLowerCase()} de ${c.mw} MW em ${SE[c.se].n}.`);
   G.sel = c.se; render(); zoomTo(c.se, 1.0);
 }
+function prospect(tech, se){
+  if (G.over || G.prosp || G.cash<PROSP.cost || G.cards.some(c=>c.se===se && c.tech===tech)) return;
+  const c = makeCard(tech, se); if (!c) return;
+  G.cash -= PROSP.cost; G.prosp = true;
+  c.tags.unshift({t:'Prospectada por você',k:'down'}); G.cards.unshift(c);
+  pushNews(`${semName(G.t)}: seu estudo de ${tech==='solar'?'irradiação':'vento'} em ${SE[se].n} virou uma oportunidade.`);
+  TAB = 'opp'; sfx('coin'); setMask('none'); render(); document.getElementById('side').scrollTop = 0;
+  toast('Carta nova!', SE[se].n);
+}
 function upgradeCost(p,u){ let c = u.capex(p)*capexMult(); if (u.hyb && has('d2b')) c *= 0.6; return c; }
 function upgrade(pid, k){
   const p = G.projects.find(x=>x.id===pid), u = UPS[p.tech].find(x=>x.k===k);
