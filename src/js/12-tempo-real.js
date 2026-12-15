@@ -41,7 +41,7 @@ function semesterEnd(){
   if (riskMeter(G.t)>=100) return endGame('apagao');
   G.actions = 2 + (has('d3a')?1:0); G.pts++;
   dealCards();
-  if (G.t<15){ const r1 = riskAhead(1); if (r1.risk>=100) lines.unshift(`⚠ Apagão previsto para o fim deste semestre (reserva ${fmt(r1.RM,1)} GW). Veja o alerta abaixo.`); }
+  if (G.t<15){ const r1 = riskAhead(1); if (r1.risk>=100) lines.unshift(`⚠ Apagão previsto para o fim deste semestre (reserva ${fmt(r1.RM,1)} GW). Veja o alerta na aba Investir.`); }
   G.report = {title:`Relatório do ${semName(G.t-1)}`, lines};
   G.prosp = false;
   G.flow = null;

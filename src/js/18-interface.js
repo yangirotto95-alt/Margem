@@ -153,10 +153,8 @@ function lrBox(){
 }
 function oppTab(){
   if (G.over) return `<div class="box"><p>Fim de jogo. Toque em FIM para ver o resultado.</p></div>`;
-  const r = G.report;
   const pr = G.prosp ? `<div class="prosp"><span>Prospecção feita. Novo estudo no próximo semestre.</span></div>` : `<div class="prosp"><span><b>Escolha você o lugar</b>Abra o mapa e prospecte um ponto.</span><button class="btn sm gray" data-pmask="sun">${SUNI}Sol</button><button class="btn sm gray" data-pmask="wind">${WINDI}Vento</button></div>`;
   return `${riskAlert()}
-    ${r?`<details class="box report" id="rep" ${REP_OPEN?'open':''}><summary>${esc(r.title)}</summary><ul>${r.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></details>`:''}
     ${has('m2b')?`<div class="box"><span class="ribbon purple">Leitura do ONS</span><p class="small" style="margin:0">Próximo semestre: ${esc(EVENTS.find(e=>e.k===G.nextEvent).t)}</p></div>`:''}
     <div class="secthead"><b>Cartas somem em <span id="cardTimer">${timeLeft().split(' ')[0]}</span></b><span>${G.actions===1?'resta 1 ação':`restam ${G.actions} ações`}</span></div>
     ${pr}${lrBox()}
@@ -242,6 +240,7 @@ function talTab(){
     return `<div class="tier">${btn(tier[0])}<span class="or">ou</span>${btn(tier[1])}</div>`;}).join('')}</div>`).join('')}`;
 }
 function mktTab(){
+  const r = G.report;
   const E = env(Math.min(G.t,15)), F = semFlows(Math.min(G.t,15));
   const rows = Object.entries(TECH).map(([k,T])=>{ const mw = G.projects.filter(p=>p.tech===k).reduce((a,p)=>a+mwOf(p),0); return mw?`<dt><span style="color:var(--c-${k})">■</span> ${T.n}</dt><dd>${fmt(mw)} MW · ${F.byTech[k]>=0?'+':''}${money(F.byTech[k])}/sem</dd>`:''; }).join('');
   return `${duckBox()}
@@ -253,6 +252,7 @@ function mktTab(){
     <dt>Carbono (SBCE)</dt><dd>${E.carbon?`R$ ${fmt(E.carbon)}/t`:'sem preço ainda'}</dd><dt>Margem de reserva</dt><dd>${fmt(E.RM,1)} GW</dd></dl>
     ${rows?`<span class="ribbon" style="margin-top:8px">Seu portfólio</span><dl class="kv">${rows}</dl>`:''}</div>
   <div class="box"><span class="ribbon purple">Notícias</span><div class="feed">${G.news.slice(0,16).map(n=>`<div>${esc(n)}</div>`).join('')}</div></div>
+  ${r?`<details class="box report" id="rep" ${REP_OPEN?'open':''}><summary>${esc(r.title)}</summary><ul>${r.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></details>`:''}
   <p class="foot">Protótipo. Subestações reais com coordenadas aproximadas; rede e gasodutos esquemáticos. Irradiação e vento são valores típicos de cada região. CAPEX nas faixas do caderno de custos do PDE 2035; teto do LRCAP de baterias do edital Aneel 2026; térmicas com referência no LRCAP de potência de mar/2026. Curva do pato, PLD, eventos e rivais são simulação.</p>`;
 }
 function renderSide(){
