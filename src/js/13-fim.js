@@ -4,7 +4,7 @@ function endGame(why){
   const L = LV[LVL], E = env(Math.min(G.t,15)), mw = fleetMW();
   const assets = G.projects.reduce((a,p)=>a+assetValue(p,E),0);
   const win = why==='time' && mw>=L.goal;
-  let sc = (G.cash + assets)*(esgAlert()?0.9:1)*(has('c4b')?1.2:1)*L.mult;
+  let sc = (G.cash + assets)*(esgAlert()?0.9:1)*(1 + tf('score'))*L.mult;
   if (!win) sc *= 0.5;
   const rec = loadRec(), prev = rec[LVL], isRec = win && (prev===undefined || sc>prev);
   if (isRec){ rec[LVL]=sc; saveRec(rec); }
@@ -39,6 +39,7 @@ function causeOf(why){
     rows.push(['Crescimento da carga', b.load-a.load]);
     if (Math.abs(b.drought-a.drought)>1e-6) rows.push([b.drought<a.drought ? (G.lastEvent==='seca'?'Seca no Sudeste (evento deste semestre)':'Seca no Sudeste') : 'Fim da seca', b.drought-a.drought]);
     if (Math.abs(b.rival-a.rival)>1e-6) rows.push(['Usinas de rivais (LRCAP)', b.rival-a.rival]);
+    if (Math.abs((b.demand||0)-(a.demand||0))>1e-6) rows.push(['Resposta da demanda', b.demand-a.demand]);
     if (Math.abs(b.player-a.player)>1e-6) rows.push(['Suas usinas firmes', b.player-a.player]);
     return {title:'Por que faltou energia', from:`${fmt(prev.risk)}%`, to:`${fmt(now.risk)}%`,
       lead:`A reserva foi de ${fmt(a.RM,2)} para ${fmt(b.RM,2)} GW num semestre. Abaixo de −5 GW, o ONS corta carga.`,

@@ -8,6 +8,7 @@
     "build": "node tools/build.mjs",
     "planilha": "node tools/planilha/dump.mjs && node tools/py.mjs tools/planilha/build.py",
     "equilibrio": "node tools/py.mjs tools/equilibrio.py",
+    "talentos": "node tools/talentos.mjs",
     "og": "node tools/og/gerar.mjs"
   }
 }

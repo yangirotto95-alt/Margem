@@ -606,173 +606,743 @@
   "bess": 1580,
   "gas": 2500
  },
- "TIER_COST": [
-  1,
-  2,
-  3,
-  3
- ],
  "TREE": [
   {
    "k": "d",
    "n": "Desenvolvimento",
-   "tiers": [
-    [
-     {
-      "id": "d1a",
-      "n": "Caçador de irradiação",
-      "e": "+1 carta solar por semestre e +5% de geração solar"
+   "rot": 0,
+   "nodes": [
+    {
+     "id": "d0",
+     "n": "Equipe de campo",
+     "c": 1,
+     "x": 0,
+     "y": 110,
+     "f": {
+      "capex": 0.03
      },
-     {
-      "id": "d1b",
-      "n": "Caçador de vento",
-      "e": "+1 carta eólica por semestre e +5% de geração eólica"
-     }
-    ],
-    [
-     {
-      "id": "d2a",
-      "n": "Engenharia de conexão",
-      "e": "+25% de margem em todas as barras"
+     "e": "CAPEX 3% menor",
+     "d": "Gente boa no terreno erra menos fundação e refaz menos obra."
+    },
+    {
+     "id": "d1",
+     "n": "Medição solar",
+     "c": 1,
+     "x": -68,
+     "y": 165,
+     "r": [
+      "d0"
+     ],
+     "f": {
+      "genS": 0.04
      },
-     {
-      "id": "d2b",
-      "n": "Mestre da hibridização",
-      "e": "Hibridizar custa 40% menos e não gasta ação"
-     }
-    ],
-    [
-     {
-      "id": "d3a",
-      "n": "Canteiro paralelo",
-      "e": "+1 ação por semestre"
+     "e": "+4% de geração solar",
+     "d": "Um ano de piranômetro no local antes de fechar o layout. Vale para todas as suas solares, inclusive as prontas."
+    },
+    {
+     "id": "dS",
+     "ic": "sun",
+     "n": "Caçador de irradiação",
+     "c": 2,
+     "x": -160,
+     "y": 180,
+     "r": [
+      "d1"
+     ],
+     "f": {
+      "cardS": 1,
+      "genS": 0.08
      },
-     {
-      "id": "d3b",
-      "n": "Obra enxuta",
-      "e": "Obras 1 semestre mais curtas"
-     }
-    ],
-    [
-     {
-      "id": "d4a",
-      "n": "Repotenciação total",
-      "e": "Melhorias de geração rendem 50% mais"
+     "e": "+1 carta solar por semestre e +8% de geração solar",
+     "d": "Sua equipe chega antes nos melhores terrenos do sertão. Cuidado: mais sol no Nordeste também engorda a barriga do pato."
+    },
+    {
+     "id": "d2",
+     "n": "Torre anemométrica",
+     "c": 1,
+     "x": -82,
+     "y": 250,
+     "r": [
+      "d1"
+     ],
+     "f": {
+      "genW": 0.04
      },
-     {
-      "id": "d4b",
-      "n": "Pipeline premium",
-      "e": "+1 carta por semestre e CAPEX 10% menor"
-     }
-    ]
+     "e": "+4% de geração eólica",
+     "d": "Dados de vento a 120 m reduzem a incerteza do projeto. Vale para todas as suas eólicas."
+    },
+    {
+     "id": "dW",
+     "ic": "wind",
+     "n": "Caçador de vento",
+     "c": 2,
+     "x": -175,
+     "y": 280,
+     "r": [
+      "d2",
+      "dS"
+     ],
+     "f": {
+      "cardW": 1,
+      "genW": 0.08
+     },
+     "e": "+1 carta eólica por semestre e +8% de geração eólica",
+     "d": "O vento do Nordeste sopra mais à noite e ajuda um pouco na ponta, quando o sol já foi embora."
+    },
+    {
+     "id": "dG",
+     "ic": "pin",
+     "n": "Radar de recursos",
+     "c": 2,
+     "x": -250,
+     "y": 225,
+     "r": [
+      "dS",
+      "dW"
+     ],
+     "f": {
+      "prosp": 1,
+      "prospFree": 1
+     },
+     "e": "Prospecte de graça e duas vezes por semestre",
+     "d": "Ligue a camada Sol ou Vento no mapa e escolha o lugar. Com este talento são dois estudos por semestre, sem pagar os R$ 5 mi."
+    },
+    {
+     "id": "dR",
+     "ic": "gear",
+     "n": "Repotenciação total",
+     "c": 2,
+     "x": -100,
+     "y": 350,
+     "r": [
+      "d2",
+      "dW"
+     ],
+     "f": {
+      "upB": 0.5,
+      "upC": 0.2
+     },
+     "e": "Melhorias custam 20% menos e as de geração rendem 50% mais",
+     "d": "Tracker passa de +12% para +18% e repowering de +10% para +15%. O desconto vale para qualquer melhoria da Carteira."
+    },
+    {
+     "id": "d5",
+     "n": "Estudo de conexão",
+     "c": 1,
+     "x": 0,
+     "y": 205,
+     "r": [
+      "d0"
+     ],
+     "f": {
+      "free": 0.1
+     },
+     "e": "+10% de margem em todas as barras",
+     "d": "Fluxo de potência bem feito acha espaço onde o concorrente viu barra cheia."
+    },
+    {
+     "id": "dX",
+     "ic": "plug",
+     "n": "Engenharia de conexão",
+     "c": 2,
+     "x": 0,
+     "y": 290,
+     "r": [
+      "d5"
+     ],
+     "f": {
+      "free": 0.3,
+      "lt": 1
+     },
+     "e": "+30% de margem nas barras e LT própria sem custo extra",
+     "d": "Margem de escoamento é o que mais trava projeto. As cartas com linha de conexão de 30 km deixam de custar mais."
+    },
+    {
+     "id": "dH",
+     "ic": "hyb",
+     "n": "Mestre da hibridização",
+     "c": 3,
+     "x": 0,
+     "y": 395,
+     "r": [
+      "dX",
+      "dR",
+      "dP"
+     ],
+     "f": {
+      "hybC": 0.4,
+      "hybFree": 1
+     },
+     "e": "Hibridizar custa 40% menos e não gasta ação",
+     "d": "Bateria junto da solar ou solar junto da eólica, na mesma conexão e sem usar margem. É o jeito mais rápido de segurar o apagão, porque fica pronto na hora."
+    },
+    {
+     "id": "d3",
+     "n": "Projeto padrão",
+     "c": 1,
+     "x": 68,
+     "y": 165,
+     "r": [
+      "d0"
+     ],
+     "f": {
+      "capex": 0.03
+     },
+     "e": "CAPEX 3% menor",
+     "d": "Mesmo desenho, mesmo fornecedor, menos surpresa."
+    },
+    {
+     "id": "dC",
+     "ic": "crane",
+     "n": "Canteiro paralelo",
+     "c": 3,
+     "x": 160,
+     "y": 180,
+     "r": [
+      "d3"
+     ],
+     "f": {
+      "act": 1
+     },
+     "e": "+1 ação por semestre",
+     "d": "Três frentes de obra em vez de duas. Só compensa se você tiver caixa para usar a ação extra."
+    },
+    {
+     "id": "d4",
+     "n": "Compra antecipada",
+     "c": 1,
+     "x": 82,
+     "y": 250,
+     "r": [
+      "d3"
+     ],
+     "f": {
+      "capex": 0.03
+     },
+     "e": "CAPEX 3% menor",
+     "d": "Trafo e disjuntor encomendados antes de todo mundo."
+    },
+    {
+     "id": "dO",
+     "ic": "clock",
+     "n": "Obra enxuta",
+     "c": 3,
+     "x": 175,
+     "y": 280,
+     "r": [
+      "d4",
+      "dC"
+     ],
+     "f": {
+      "build": 1,
+      "capex": 0.04
+     },
+     "e": "Obras 1 semestre mais curtas e CAPEX 4% menor",
+     "d": "A usina entra antes no caixa e na reserva do sistema. Vale para as cartas novas e para as baterias do leilão."
+    },
+    {
+     "id": "dI",
+     "ic": "shield",
+     "n": "Seguro de engenharia",
+     "c": 1,
+     "x": 250,
+     "y": 225,
+     "r": [
+      "dC",
+      "dO"
+     ],
+     "f": {
+      "ins": 1,
+      "capex": 0.02
+     },
+     "e": "Imune a atrasos e embargos de obra, e CAPEX 2% menor",
+     "d": "Transformador atrasou ou veio ação civil contra a térmica? A seguradora resolve. Com garantia, o fornecedor também cobra menos."
+    },
+    {
+     "id": "dP",
+     "ic": "cards",
+     "n": "Pipeline premium",
+     "c": 3,
+     "x": 100,
+     "y": 350,
+     "r": [
+      "d4",
+      "dO"
+     ],
+     "f": {
+      "cards": 1,
+      "capex": 0.08
+     },
+     "e": "+1 carta por semestre e CAPEX 8% menor",
+     "d": "Mais opções na mesa e poder de barganha com o fornecedor."
+    }
    ]
   },
   {
    "k": "m",
-   "n": "Mercado e regulação",
-   "tiers": [
-    [
-     {
-      "id": "m1a",
-      "n": "Mesa de comercialização",
-      "e": "PPAs das cartas +R$ 15/MWh"
+   "n": "Mercado",
+   "rot": 120,
+   "nodes": [
+    {
+     "id": "m0",
+     "n": "Mesa de análise",
+     "c": 1,
+     "x": 0,
+     "y": 110,
+     "f": {
+      "ppa": 5,
+      "merch": 0.05
      },
-     {
-      "id": "m1b",
-      "n": "Trader de PLD",
-      "e": "Receita merchant de baterias e térmicas +25%"
-     }
-    ],
-    [
-     {
-      "id": "m2a",
-      "n": "Sinal locacional",
-      "e": "Lances no LRCAP 8% mais competitivos"
+     "e": "PPAs novos +R$ 5/MWh e receita de PLD +5%",
+     "d": "Alguém olhando o preço todo dia já paga o próprio salário."
+    },
+    {
+     "id": "m1",
+     "n": "Contraparte forte",
+     "c": 1,
+     "x": -72,
+     "y": 160,
+     "r": [
+      "m0"
+     ],
+     "f": {
+      "ppa": 10
      },
-     {
-      "id": "m2b",
-      "n": "Leitura do ONS",
-      "e": "Você vê o evento do próximo semestre antes"
-     }
-    ],
-    [
-     {
-      "id": "m3a",
-      "n": "Serviços ancilares",
-      "e": "Baterias +R$ 100 mil/MW.ano"
+     "e": "PPAs novos +R$ 10/MWh",
+     "d": "Comprador com bom rating aceita contrato longo e preço melhor."
+    },
+    {
+     "id": "mP",
+     "ic": "deal",
+     "n": "Mesa de comercialização",
+     "c": 2,
+     "x": -165,
+     "y": 175,
+     "r": [
+      "m1"
+     ],
+     "f": {
+      "ppa": 25
      },
-     {
-      "id": "m3b",
-      "n": "Contratos de potência",
-      "e": "+10% no preço de cada LRCAP vencido"
-     }
-    ],
-    [
-     {
-      "id": "m4a",
-      "n": "Créditos de carbono",
-      "e": "Solar e eólica +R$ 25/MWh a partir de 2030"
+     "e": "PPAs novos +R$ 25/MWh",
+     "d": "Vale para as usinas em que você investir daqui para a frente. PPA já assinado não muda."
+    },
+    {
+     "id": "mC",
+     "ic": "leaf",
+     "n": "Créditos de carbono",
+     "c": 2,
+     "x": -225,
+     "y": 260,
+     "r": [
+      "mP"
+     ],
+     "f": {
+      "carb": 15
      },
-     {
-      "id": "m4b",
-      "n": "Gás competitivo",
-      "e": "Custo fixo das térmicas 25% menor"
-     }
-    ]
+     "e": "Solar e eólica +R$ 15/MWh a partir de 2029",
+     "d": "Certificado de energia limpa vira receita em cima do PPA, inclusive nas usinas antigas."
+    },
+    {
+     "id": "mR",
+     "ic": "spill",
+     "n": "Gestão de vertimento",
+     "c": 2,
+     "x": -130,
+     "y": 315,
+     "r": [
+      "mL",
+      "mC"
+     ],
+     "f": {
+      "loss": 0.5
+     },
+     "e": "Suas usinas perdem metade com vertimento",
+     "d": "Previsão melhor e contrato bem escrito diminuem o corte das suas usinas. O medidor do sistema não muda."
+    },
+    {
+     "id": "m2",
+     "n": "Estudo do edital",
+     "c": 1,
+     "x": 0,
+     "y": 205,
+     "r": [
+      "m0"
+     ],
+     "f": {
+      "lrBid": 0.04
+     },
+     "e": "Lances no LRCAP 4% mais competitivos",
+     "d": "Quem lê o edital inteiro não perde leilão por documento."
+    },
+    {
+     "id": "mL",
+     "ic": "target",
+     "n": "Sinal locacional",
+     "c": 2,
+     "x": -60,
+     "y": 280,
+     "r": [
+      "m2"
+     ],
+     "f": {
+      "lrBid": 0.1,
+      "lrPts": 1
+     },
+     "e": "Lances 10% mais competitivos e +1 ponto extra por LRCAP vencido",
+     "d": "O leilão premia quem está no lugar certo. Seu lance concorre como se fosse mais barato, mas você recebe o preço cheio."
+    },
+    {
+     "id": "mK",
+     "ic": "gavel",
+     "n": "Contratos de potência",
+     "c": 2,
+     "x": 58,
+     "y": 290,
+     "r": [
+      "m2",
+      "m4"
+     ],
+     "f": {
+      "lrPrice": 0.15
+     },
+     "e": "+15% no preço de cada LRCAP vencido",
+     "d": "Quinze anos de receita fixa, agora maior. Combina com Sinal locacional."
+    },
+    {
+     "id": "mO",
+     "ic": "eye",
+     "n": "Leitura do ONS",
+     "c": 1,
+     "x": 0,
+     "y": 385,
+     "r": [
+      "mL",
+      "mK",
+      "mR",
+      "mD"
+     ],
+     "f": {
+      "peek": 1,
+      "rm": 0.25
+     },
+     "e": "Veja o evento do próximo semestre e +0,25 GW de reserva",
+     "d": "Saber da seca ou do câmbio com seis meses de antecedência muda a carta que você escolhe. O aviso aparece na aba Investir."
+    },
+    {
+     "id": "m3",
+     "n": "Arbitragem horária",
+     "c": 1,
+     "x": 72,
+     "y": 160,
+     "r": [
+      "m0"
+     ],
+     "f": {
+      "merch": 0.08
+     },
+     "e": "Receita de PLD +8%",
+     "d": "Carregar no meio-dia barato e vender na ponta cara, com menos erro."
+    },
+    {
+     "id": "mT",
+     "ic": "chart",
+     "n": "Trader de PLD",
+     "c": 2,
+     "x": 165,
+     "y": 175,
+     "r": [
+      "m3"
+     ],
+     "f": {
+      "merch": 0.18
+     },
+     "e": "Receita de PLD de baterias e térmicas +18%",
+     "d": "Quanto mais apertada a reserva, mais cara a ponta e mais você ganha. Só vale para quem não tem contrato."
+    },
+    {
+     "id": "m4",
+     "n": "Medição na ponta",
+     "c": 1,
+     "x": 95,
+     "y": 240,
+     "r": [
+      "m3",
+      "m2"
+     ],
+     "f": {
+      "firm": 0.1
+     },
+     "e": "Suas usinas entregam 10% mais potência firme",
+     "d": "Bateria cheia na hora certa conta mais na reserva e derruba o risco de apagão."
+    },
+    {
+     "id": "mA",
+     "ic": "wave",
+     "n": "Serviços ancilares",
+     "c": 2,
+     "x": 185,
+     "y": 270,
+     "r": [
+      "m4",
+      "mT"
+     ],
+     "f": {
+      "anc": 0.1
+     },
+     "e": "Baterias +R$ 100 mil/MW.ano",
+     "d": "Controle de frequência e de tensão pagos à parte, com ou sem contrato."
+    },
+    {
+     "id": "mG",
+     "ic": "flame",
+     "n": "Gás competitivo",
+     "c": 2,
+     "x": 255,
+     "y": 215,
+     "r": [
+      "mT",
+      "mA"
+     ],
+     "f": {
+      "gasOm": 0.3,
+      "gasCo2": 0.15
+     },
+     "e": "Custo fixo das térmicas 30% menor e CO₂ 15% menor",
+     "d": "Molécula direto da chamada pública e manutenção em contrato longo."
+    },
+    {
+     "id": "mD",
+     "ic": "bolt",
+     "n": "Resposta da demanda",
+     "c": 3,
+     "x": 115,
+     "y": 350,
+     "r": [
+      "mA",
+      "mK"
+     ],
+     "f": {
+      "rm": 1
+     },
+     "e": "+1 GW na margem de reserva do sistema",
+     "d": "Indústrias reduzem o consumo na ponta em troca de pagamento. Baixa o risco de apagão uns 9 pontos na hora."
+    }
    ]
   },
   {
    "k": "c",
    "n": "Capital",
-   "tiers": [
-    [
-     {
-      "id": "c1a",
-      "n": "Debênture incentivada",
-      "e": "Serviço da dívida 15% menor"
+   "rot": 240,
+   "nodes": [
+    {
+     "id": "c0",
+     "n": "Relação com bancos",
+     "c": 1,
+     "x": 0,
+     "y": 110,
+     "f": {
+      "debt": 0.04
      },
-     {
-      "id": "c1b",
-      "n": "BNDES/Finame",
-      "e": "CAPEX 8% menor"
-     }
-    ],
-    [
-     {
-      "id": "c2a",
-      "n": "Green bond",
-      "e": "+R$ 20 mi por semestre enquanto emitir menos de 1,5 Mt CO₂/ano"
+     "e": "Serviço da dívida 4% menor",
+     "d": "Café com o gerente certo também é engenharia financeira."
+    },
+    {
+     "id": "c1",
+     "n": "Rating corporativo",
+     "c": 1,
+     "x": -72,
+     "y": 160,
+     "r": [
+      "c0"
+     ],
+     "f": {
+      "debt": 0.05
      },
-     {
-      "id": "c2b",
-      "n": "Project finance 82%",
-      "e": "Equity de cada projeto cai de 25% para 18%"
-     }
-    ],
-    [
-     {
-      "id": "c3a",
-      "n": "Hedge cambial",
-      "e": "Imune a choques de câmbio"
+     "e": "Serviço da dívida 5% menor",
+     "d": "Balanço auditado e covenants em dia. Vale para toda a sua dívida, nova e antiga."
+    },
+    {
+     "id": "cD",
+     "ic": "percent",
+     "n": "Debênture incentivada",
+     "c": 2,
+     "x": -165,
+     "y": 175,
+     "r": [
+      "c1"
+     ],
+     "f": {
+      "debt": 0.1
      },
-     {
-      "id": "c3b",
-      "n": "Seguro de engenharia",
-      "e": "Imune a atrasos e embargos de obra"
-     }
-    ],
-    [
-     {
-      "id": "c4a",
-      "n": "Sócio estratégico",
-      "e": "Aporte de R$ 1,2 bi agora"
+     "e": "Serviço da dívida 10% menor",
+     "d": "Investidor pessoa física não paga imposto e aceita juro menor. Vale para toda a sua dívida."
+    },
+    {
+     "id": "cN",
+     "ic": "bank",
+     "n": "BNDES/Finame",
+     "c": 2,
+     "x": -235,
+     "y": 255,
+     "r": [
+      "cD"
+     ],
+     "f": {
+      "capex": 0.08
      },
-     {
-      "id": "c4b",
-      "n": "IPO no Novo Mercado",
-      "e": "Pontuação final ×1,2"
-     }
-    ]
+     "e": "CAPEX 8% menor",
+     "d": "Equipamento nacional com linha própria. Vale para cartas, melhorias e para o leilão."
+    },
+    {
+     "id": "cP",
+     "ic": "stack",
+     "n": "Project finance 82%",
+     "c": 3,
+     "x": -135,
+     "y": 300,
+     "r": [
+      "cD",
+      "cG"
+     ],
+     "f": {
+      "eq": 0.07
+     },
+     "e": "Equity de cada projeto cai de 25% para 18%",
+     "d": "O banco coloca mais e você constrói mais com o mesmo caixa. A dívida maior come parte do fluxo depois."
+    },
+    {
+     "id": "c2",
+     "n": "Tesouraria",
+     "c": 1,
+     "x": 0,
+     "y": 205,
+     "r": [
+      "c0"
+     ],
+     "f": {
+      "tes": 12
+     },
+     "e": "+R$ 12 mi por semestre",
+     "d": "Caixa parado rendendo, sem inventar moda."
+    },
+    {
+     "id": "cG",
+     "ic": "leaf",
+     "n": "Green bond",
+     "c": 2,
+     "x": -50,
+     "y": 290,
+     "r": [
+      "c2"
+     ],
+     "f": {
+      "green": 28
+     },
+     "e": "+R$ 28 mi por semestre enquanto emitir menos de 1,5 Mt CO₂/ano",
+     "d": "O investidor paga pelo selo verde. Passou do limite no medidor de CO₂, o dinheiro para de entrar."
+    },
+    {
+     "id": "cH",
+     "ic": "globe",
+     "n": "Hedge cambial",
+     "c": 1,
+     "x": 55,
+     "y": 290,
+     "r": [
+      "c2"
+     ],
+     "f": {
+      "hedge": 1,
+      "capex": 0.03
+     },
+     "e": "Imune a choques de câmbio e CAPEX 3% menor",
+     "d": "Módulo e célula são em dólar. Travar o câmbio evita o salto de 12% no CAPEX e tira a gordura do orçamento."
+    },
+    {
+     "id": "cI",
+     "ic": "rocket",
+     "n": "IPO no Novo Mercado",
+     "c": 3,
+     "x": 0,
+     "y": 390,
+     "r": [
+      "cG",
+      "cH",
+      "cE",
+      "cP"
+     ],
+     "f": {
+      "cash": 450,
+      "score": 0.15
+     },
+     "e": "+R$ 450 mi agora e pontuação final ×1,15",
+     "d": "Sócio novo na bolsa, dinheiro no caixa e vitrine para o recorde."
+    },
+    {
+     "id": "c3",
+     "n": "Data room",
+     "c": 1,
+     "x": 72,
+     "y": 160,
+     "r": [
+      "c0"
+     ],
+     "f": {
+      "farm": 0.08
+     },
+     "e": "Venda de 49% paga 8% a mais",
+     "d": "Documento organizado acelera a diligência e melhora o preço."
+    },
+    {
+     "id": "cF",
+     "ic": "recycle",
+     "n": "Reciclagem de capital",
+     "c": 2,
+     "x": 165,
+     "y": 175,
+     "r": [
+      "c3"
+     ],
+     "f": {
+      "farm": 0.12,
+      "farmFree": 1
+     },
+     "e": "Vender 49% não gasta ação e paga 12% a mais",
+     "d": "Constrói, vende metade, constrói de novo. É assim que portfólio pequeno vira grande."
+    },
+    {
+     "id": "c4",
+     "n": "Governança",
+     "c": 1,
+     "x": 90,
+     "y": 240,
+     "r": [
+      "c3"
+     ],
+     "f": {
+      "tes": 12
+     },
+     "e": "+R$ 12 mi por semestre",
+     "d": "Conselho que funciona corta gasto que ninguém via."
+    },
+    {
+     "id": "cE",
+     "ic": "people",
+     "n": "Sócio estratégico",
+     "c": 3,
+     "x": 190,
+     "y": 275,
+     "r": [
+      "cF",
+      "c4"
+     ],
+     "f": {
+      "cash": 850
+     },
+     "e": "Aporte de R$ 850 mi agora",
+     "d": "Uma petroleira quer entrar em renováveis e escolheu você. Quanto antes o dinheiro entra, mais tempo ele tem para render."
+    }
    ]
   }
  ],
@@ -985,7 +1555,7 @@
    "once": false,
    "t": "Ação civil pública contra emissões de térmica: operação restrita por um semestre.",
    "cond": "()=>ops().some(p=>p.tech==='gas'&&SE[p.se].pop>=1)",
-   "a": "()=>{ const c=ops().filter(p=>p.tech==='gas'&&SE[p.se].pop>=1).sort((a,b)=>SE[b.se].pop-SE[a.se].pop)[0]; c.embargo=1; return ` Afetada: ${SE[c.se].n}.`; }"
+   "a": "()=>{ const c=ops().filter(p=>p.tech==='gas'&&SE[p.se].pop>=1).sort((a,b)=>SE[b.se].pop-SE[a.se].pop)[0]; if (tf('ins')) return ' Seu seguro de engenharia cobriu: sem parada.'; c.embargo=1; return ` Afetada: ${SE[c.se].n}.`; }"
   },
   {
    "k": "atraso",
@@ -993,7 +1563,7 @@
    "once": false,
    "t": "Atraso na entrega de transformadores: uma obra sua atrasa 1 semestre.",
    "cond": "()=>G.projects.some(p=>!isOp(p))",
-   "a": "()=>{ if (has('c3b')) return ' Seu seguro de engenharia cobriu: sem atraso.'; const c=pick(G.projects.filter(p=>!isOp(p))); c.left++; c.cod++; return ` Afetada: ${SE[c.se].n}.`; }"
+   "a": "()=>{ if (tf('ins')) return ' Seu seguro de engenharia cobriu: sem atraso.'; const c=pick(G.projects.filter(p=>!isOp(p))); c.left++; c.cod++; return ` Afetada: ${SE[c.se].n}.`; }"
   }
  ]
 }

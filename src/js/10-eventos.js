@@ -11,8 +11,8 @@ const EVENTS = [
  {k:'anc', w:0.5, once:1, cond:()=>G.ancAdd===0, t:'Aneel regulamenta serviços ancilares por armazenamento: baterias +R$ 50 mil/MW.ano.', a:()=>{G.ancAdd=0.05;}},
  {k:'acl', w:0.6, t:'Abertura do mercado livre para a baixa tensão: PPAs novos +R$ 10/MWh.', a:()=>{G.ppaAdd+=10;}},
  {k:'sbce', w:0.9, once:1, cond:()=>G.t>=5, t:'SBCE: preço do carbono sobe R$ 30/t.', a:()=>{G.carbon+=30;}},
- {k:'acao', w:1.4, cond:()=>ops().some(p=>p.tech==='gas'&&SE[p.se].pop>=1), t:'Ação civil pública contra emissões de térmica: operação restrita por um semestre.', a:()=>{ const c=ops().filter(p=>p.tech==='gas'&&SE[p.se].pop>=1).sort((a,b)=>SE[b.se].pop-SE[a.se].pop)[0]; c.embargo=1; return ` Afetada: ${SE[c.se].n}.`; }},
- {k:'atraso', w:1.0, cond:()=>G.projects.some(p=>!isOp(p)), t:'Atraso na entrega de transformadores: uma obra sua atrasa 1 semestre.', a:()=>{ if (has('c3b')) return ' Seu seguro de engenharia cobriu: sem atraso.'; const c=pick(G.projects.filter(p=>!isOp(p))); c.left++; c.cod++; return ` Afetada: ${SE[c.se].n}.`; }}
+ {k:'acao', w:1.4, cond:()=>ops().some(p=>p.tech==='gas'&&SE[p.se].pop>=1), t:'Ação civil pública contra emissões de térmica: operação restrita por um semestre.', a:()=>{ const c=ops().filter(p=>p.tech==='gas'&&SE[p.se].pop>=1).sort((a,b)=>SE[b.se].pop-SE[a.se].pop)[0]; if (tf('ins')) return ' Seu seguro de engenharia cobriu: sem parada.'; c.embargo=1; return ` Afetada: ${SE[c.se].n}.`; }},
+ {k:'atraso', w:1.0, cond:()=>G.projects.some(p=>!isOp(p)), t:'Atraso na entrega de transformadores: uma obra sua atrasa 1 semestre.', a:()=>{ if (tf('ins')) return ' Seu seguro de engenharia cobriu: sem atraso.'; const c=pick(G.projects.filter(p=>!isOp(p))); c.left++; c.cod++; return ` Afetada: ${SE[c.se].n}.`; }}
 ];
 function rollEvent(){
   const pool = EVENTS.filter(e=>!e.cond||e.cond()); const tot = pool.reduce((a,e)=>a+e.w,0);

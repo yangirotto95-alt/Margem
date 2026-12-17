@@ -8,6 +8,7 @@ Jogo de estratégia em navegador sobre investir em geração e armazenamento no 
 - `npm run dev` sobe um servidor local em http://localhost:3000 (útil para testar no celular pela rede de casa: http://IP-DO-PC:3000).
 - `npm run build` gera `dist/margem-artifact.html`, arquivo único para publicar como artifact no claude.ai.
 - `npm run planilha` regenera a planilha mestre (`dist/margem_planilha_mestre.xlsx`) a partir do código.
+- `npm run talentos` mede, com um robô que joga sozinho só com Node, quanto cada talento muda vitória, GW, patrimônio e apagão (`npm run talentos -- 150 0 resumo`).
 - `npm run equilibrio` roda o robô que joga partidas sozinho e mede a taxa de vitória por nível.
 
 ## Arquitetura
@@ -41,7 +42,8 @@ JavaScript puro, sem framework e sem bundler. Os módulos em `src/js/` são scri
 | 19-audio.js | Trilha procedural com Web Audio |
 | 20-minigame-lrcap.js | Minigame do LRCAP de baterias: barramento (margem e TUST), containers de 5 MWh, augmentation, CAPEX, equity, lance, etapas inicial e contínua, rivais |
 | 21-audio-celular.js | Desbloqueio de áudio no iOS/Android (WAV silencioso + buffer vazio) |
-| 22-inicio.js | Inicialização |
+| 22-arvore-talentos.js | Árvore de talentos em constelação: tela cheia, zoom, arraste e ficha do talento |
+| 23-inicio.js | Inicialização |
 
 ## Regras do domínio (não "corrigir" sem perguntar)
 
@@ -61,6 +63,7 @@ JavaScript puro, sem framework e sem bundler. Os módulos em `src/js/` são scri
 - Gráficos e camadas precisam servir a uma decisão (o Yan não achava função neles): no Mercado dá para testar uma carta na curva do pato antes de investir; nas camadas Sol e Vento dá para prospectar um local (uma vez por semestre, R$ 5 mi, `PROSP`) e receber uma carta nele. A leitura dos gráficos fica numa faixa embaixo, nunca sobre o desenho.
 - Apagão e vertimento nunca podem surpreender: o medidor mostra a previsão do fim do semestre e a derrota explica a causa parcela por parcela.
 - Carta de oportunidade com ícones e números, quase sem texto (pedido do Yan em 17/12/2026): moeda = equity, capacete = obra, e uma faixa com os mesmos quatro medidores do topo (`MET` em 15-icones.js, fonte única de ícone, cor e nome). O técnico (CAPEX, PPA, fator de capacidade, avisos) fica no botão "i".
+- Talentos em constelação (pedido do Yan em 17/12/2026, com imagem de referência): céu escuro em tela cheia, zoom e arraste livres, toque abre a ficha. Única tela escura do jogo. Um talento abre quando um vizinho está ativo (não há mais "um de dois"); a partida começa com 4 pontos. Os efeitos são números em `f` no `TREE`, somados por `tf(chave)`: para mexer no equilíbrio, mude só lá.
 - Cartas aparecem em painel para o jogador pensar (nada de "bolhas" de dinheiro para clicar).
 - Feedback do Yan: técnico demais fica chato. Manter lúdico, com a engenharia no minigame.
 - Recorde pessoal em localStorage, sem ranking online.

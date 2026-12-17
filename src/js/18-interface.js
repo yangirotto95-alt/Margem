@@ -14,7 +14,7 @@ function renderTop(){
   document.getElementById('menuBtn').innerHTML = IC.menu;
   if (!G){ sh.innerHTML = `<div class="badge">M</div><div class="who"><b>Margem</b><span>investidor do SIN</span></div>`; rs.innerHTML=''; mt.innerHTML=''; return; }
   const L = LV[LVL], F = G.flow || (G.flow = semFlows(Math.min(G.t,15))), M = G.meters, em = emissions();
-  const maxA = 2+(has('d3a')?1:0);
+  const maxA = 2+tf('act');
   sh.innerHTML = `<div class="badge">${Math.min(G.t+1,16)}</div><div class="who"><b>${semName(Math.min(G.t,15))}</b><span>${L.n} · ${Math.min(G.t+1,16)} de 16</span></div>`;
   rs.innerHTML = `<div class="pills"><div class="pill" id="pcash" title="Caixa">${IC.coin}<span id="pcashv">${money(G.cash).replace('R$ ','')}</span></div>
     <div class="pill" title="Ações neste semestre">${IC.drop}${G.actions}/${maxA}</div>
@@ -134,8 +134,8 @@ function oppCard(c){
     : it(IC.deal, c.contract?`${c.contract.yrs} anos`:'PLD', c.contract?'Contrato de receita fixa':'Receita de mercado, sem contrato');
   const fx = cardFx(c), warn = c.tags.some(g=>g.k==='warn'||g.k==='up');
   const rows = [['CAPEX',money(st.p.capex)], ['Seu equity',money(st.p.equity)], ['Caixa por ano',sign(st.cashY)+money(st.cashY)],
-    ['Receita', c.ppa?`PPA R$ ${fmt(c.ppa)}/MWh`:c.contract?`R$ ${fmt(c.contract.price)} mil/MW.ano`:'merchant (PLD)'],
-    ...(st.gen!==null?[['Geração',`${fmt(st.gen,0)} GWh/ano`],['Fator de capacidade',`${fmt(c.fc*100,1)}%`]]:[]),
+    ['Receita', c.ppa?`PPA R$ ${fmt(st.p.ppa)}/MWh`:c.contract?`R$ ${fmt(c.contract.price)} mil/MW.ano`:'merchant (PLD)'],
+    ...(st.gen!==null?[['Geração',`${fmt(st.gen,0)} GWh/ano`],['Fator de capacidade',`${fmt(fcOf(st.p)*100,1)}%`]]:[]),
     ...(c.tech==='solar'?[['Irradiação',`${fmt(s.ghi,1)} kWh/m²/dia`]]:c.tech==='wind'?[['Vento a 120 m',`${fmt(s.v,1)} m/s`]]
       :c.tech==='bess'?[['Duração','4 h'],['Vertimento local',sub.f>=0.9?'alto':sub.f>=0.5?'médio':'baixo']]:[['Gás',esc(s.pipe)],['Poluição local',['baixa','média','alta'][s.pop]]])];
   return `<div class="box card opp">${cardHead(c.tech, TCOL[c.tech], `${TNAME[c.tech]} ${c.mw} MW`, `<button class="loc" data-goto="${c.se}">${esc(s.n)} · ${s.uf}${c.mine?' ★':''}</button>`,
@@ -163,9 +163,9 @@ function lrBox(){
 }
 function oppTab(){
   if (G.over) return `<div class="box"><p>Fim de jogo. Toque em FIM para ver o resultado.</p></div>`;
-  const pr = G.prosp ? `<div class="prosp"><span>Prospecção feita. Novo estudo no próximo semestre.</span></div>` : `<div class="prosp"><span><b>Escolha você o lugar</b>Abra o mapa e prospecte um ponto.</span><button class="btn sm gray" data-pmask="sun">${SUNI}Sol</button><button class="btn sm gray" data-pmask="wind">${WINDI}Vento</button></div>`;
+  const pr = prospLeft()<1 ? `<div class="prosp"><span>Prospecção feita. Novo estudo no próximo semestre.</span></div>` : `<div class="prosp"><span><b>Escolha você o lugar</b>Abra o mapa e prospecte um ponto.</span><button class="btn sm gray" data-pmask="sun">${SUNI}Sol</button><button class="btn sm gray" data-pmask="wind">${WINDI}Vento</button></div>`;
   return `${riskAlert()}
-    ${has('m2b')?`<div class="box"><span class="ribbon purple">Leitura do ONS</span><p class="small" style="margin:0">Próximo semestre: ${esc(EVENTS.find(e=>e.k===G.nextEvent).t)}</p></div>`:''}
+    ${tf('peek')?`<div class="box"><span class="ribbon purple">Leitura do ONS</span><p class="small" style="margin:0">Próximo semestre: ${esc(EVENTS.find(e=>e.k===G.nextEvent).t)}</p></div>`:''}
     <div class="secthead"><b>Cartas somem em <span id="cardTimer">${timeLeft().split(' ')[0]}</span></b><span>${G.actions===1?'resta 1 ação':`restam ${G.actions} ações`}</span></div>
     ${pr}${lrBox()}
     ${G.cards.length?G.cards.map(oppCard).join(''):'<div class="empty">Sem cartas neste semestre. Melhore seus ativos ou avance.</div>'}`;
@@ -183,15 +183,15 @@ function portfolioTab(){
   const sum = k => rows.reduce((a,r)=>a+r[k],0), opMW = fleetMW(), bMW = buildMW();
   const upBtn = (p,u)=>{
     if (p.ups[u.k]) return `<span class="act done">✓ ${esc(u.s||u.n)}</span>`;
-    const c = upgradeCost(p,u)*eqShare(), free = u.hyb && has('d2b');
+    const c = upgradeCost(p,u)*eqShare(), free = u.hyb && tf('hybFree');
     const can = !G.over && G.cash>=c && (free || G.actions>=1);
     return `<button class="act" data-up="${p.id}:${u.k}" ${can?'':'disabled'} title="${esc(u.n+': '+u.d)}"><b>${esc(u.s||u.n)}</b><small>${money(c)}${free?'':' · 1'+mini('drop')}</small></button>`;
   };
   const farmBtn = p=>{
     if (p.share<1) return `<span class="act done">✓ 49% vendido</span>`;
     if (!isOp(p)) return '';
-    const can = !G.over && G.actions>=1;
-    return `<button class="act sell" data-farm="${p.id}" ${can?'':'disabled'}><b>Vender 49%</b><small>+${money(farmValue(p))} · 1${mini('drop')}</small></button>`;
+    const can = !G.over && (tf('farmFree') || G.actions>=1);
+    return `<button class="act sell" data-farm="${p.id}" ${can?'':'disabled'}><b>Vender 49%</b><small>+${money(farmValue(p))} ${tf('farmFree')?'· grátis':`· 1${mini('drop')}`}</small></button>`;
   };
   return `<div class="box"><span class="ribbon blue">Seu portfólio</span>
     <div class="anums"><div><small>Operando</small><b>${fmt(opMW)} MW</b></div><div><small>Em obra</small><b>${fmt(bMW)} MW</b></div><div><small>Caixa/ano</small><b class="${sum('cash')>=0?'pos':'neg'}">${money(sum('cash'))}</b></div><div><small>Valor</small><b>${money(sum('val'))}</b></div></div>
@@ -218,36 +218,27 @@ function prospBox(s){
   if (G.over) return '';
   const line = (tech, v, min, un, fc)=>{
     const r = prospRank(tech), i = r.findIndex(x=>x.id===s.id), has1 = G.cards.some(c=>c.se===s.id && c.tech===tech);
-    const why = v<min ? 'fraco aqui' : G.free[s.id]<50 ? 'sem margem' : has1 ? 'já tem carta' : G.prosp ? 'já usou' : G.cash<PROSP.cost ? 'sem caixa' : '';
+    const why = v<min ? 'fraco aqui' : G.free[s.id]<50 ? 'sem margem' : has1 ? 'já tem carta' : prospLeft()<1 ? 'já usou' : G.cash<prospCost() ? 'sem caixa' : '';
     return `<div class="upg"><div><b>${tech==='solar'?'Sol':'Vento'}: ${fmt(v,1)} ${un}</b><div class="xs muted">FC ${fmt(fc*100,0)}%${i>=0?` · ${i+1}º melhor entre ${r.length} locais com margem`:''}</div></div><button class="btn sm yellow" data-prosp="${tech}" ${why?'disabled':''}>${why||'Prospectar'}</button></div>`;
   };
-  return `<div class="box prospb"><span class="ribbon">Prospectar ${esc(s.n)}</span><p class="xs muted" style="margin:0">Um estudo por semestre, por ${money(PROSP.cost)}. Gera na hora uma carta para investir aqui.</p>
+  return `<div class="box prospb"><span class="ribbon">Prospectar ${esc(s.n)}</span><p class="xs muted" style="margin:0">${tf('prosp')?'Dois estudos':'Um estudo'} por semestre, ${prospCost()?`por ${money(PROSP.cost)}`:'de graça'}. Gera na hora uma carta para investir aqui.</p>
     ${line('solar', s.ghi, PROSP.sun, 'kWh/m²/dia', TECH.solar.fc(s))}${line('wind', s.v, PROSP.wind, 'm/s', TECH.wind.fc(s))}</div>`;
 }
 function assetCard(p){
   const E = env(Math.min(G.t,15)), on = !!(p.contract && p.contract.yrs>0), f = yearFlows(p,E,on);
   const net = (f.net0-f.ds)*p.share, v = assetValue(p,E);
   const ups = UPS[p.tech].map(u=>{
-    const own = p.ups[u.k], c = upgradeCost(p,u)*eqShare(), free = u.hyb && has('d2b');
+    const own = p.ups[u.k], c = upgradeCost(p,u)*eqShare(), free = u.hyb && tf('hybFree');
     const can = !G.over && !own && G.cash>=c && (free || G.actions>=1);
     return `<div class="upg"><div><b>${u.n}</b><div class="xs muted">${esc(u.d)}</div></div>${own?'<span class="tag on">FEITO</span>':`<button class="btn sm yellow" data-up="${p.id}:${u.k}" ${can?'':'disabled'}>${money(c)}${free?'':' · 1'+mini('drop')}</button>`}</div>`;
   }).join('');
-  const canFarm = !G.over && isOp(p) && p.share===1 && G.actions>=1;
+  const canFarm = !G.over && isOp(p) && p.share===1 && (tf('farmFree') || G.actions>=1);
   return `<div class="box"><div class="dio">${dioramaSVG(p)}<span class="dio-name">${TECH[p.tech].n} · ${mwOf(p)} MW</span>${!isOp(p)?`<span class="dio-prog"><i style="width:${(specOf(p,true).prog*100).toFixed(0)}%"></i></span>`:''}</div><div style="min-width:0;margin-top:10px">
     <div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="tag ${isOp(p)?'on':'wip'}">${isOp(p)?'OPERANDO':`OBRA · ${p.left} SEM`}</span>${p.contract?'<span class="chip down">contratado</span>':''}</div>
     <div class="stats4"><div class="stat"><small>Receita/ano</small><b>${money(f.rev*p.share)}</b></div><div class="stat"><small>Caixa/ano</small><b class="${net>=0?'pos':'neg'}">${money(net)}</b></div><div class="stat"><small>Valor</small><b>${money(v)}</b></div><div class="stat"><small>Sua parte</small><b>${fmt(p.share*100)}%</b></div></div>
-    <div class="xs muted">${p.ppa?`PPA R$ ${fmt(p.ppa)}/MWh · FC ${fmt(p.fc*100,1)}%`:''}${p.contract?`Contrato R$ ${fmt(p.contract.price)} mil/MW.ano · ${fmt(p.contract.yrs,1)} anos`:(p.tech==='bess'||p.tech==='gas')?'Sem contrato: vive do PLD':''}${p.hb?` · +${p.hb} MW bateria`:''}${p.hs?` · +${p.hs} MW solar`:''}</div></div>
+    <div class="xs muted">${p.ppa?`PPA R$ ${fmt(p.ppa)}/MWh · FC ${fmt(fcOf(p)*100,1)}%`:''}${p.contract?`Contrato R$ ${fmt(p.contract.price)} mil/MW.ano · ${fmt(p.contract.yrs,1)} anos`:(p.tech==='bess'||p.tech==='gas')?'Sem contrato: vive do PLD':''}${p.hb?` · +${p.hb} MW bateria`:''}${p.hs?` · +${p.hs} MW solar`:''}</div></div>
     ${ups}
     <div class="upg"><div><b>Vender 49%</b><div class="xs muted">Farm-down: recebe agora e fica com 51% do fluxo.</div></div>${p.share<1?'<span class="tag on">VENDIDO</span>':`<button class="btn sm blue" data-farm="${p.id}" ${canFarm?'':'disabled'}>${isOp(p)?'+'+money(farmValue(p))+' · 1'+mini('drop'):'só operando'}</button>`}</div></div>`;
-}
-function talTab(){
-  return `<div class="box"><p class="small" style="margin:0">Cada nível tem dois talentos: escolha <b>um</b> e o outro fica bloqueado para sempre. Níveis custam 1, 2, 3 e 3 ${mini('gem')}. Você ganha 1 ${mini('gem')} por semestre e 1 por LRCAP vencido.</p></div>
-  ${TREE.map(b=>`<div><div class="branchh"><h3>${b.n}</h3></div>${b.tiers.map((tier,i)=>{
-    const taken = tier.find(x=>has(x.id)), prevOk = i===0 || b.tiers[i-1].some(x=>has(x.id));
-    const btn = o=>{ const own = has(o.id), no = taken && !own, can = !G.over && !taken && prevOk && G.pts>=TIER_COST[i];
-      const cls = own?'own':no?'no':!prevOk?'lock':can?'can':'';
-      return `<button class="tal ${cls}" data-tal="${o.id}" ${own||no||!prevOk?'aria-disabled="true"':''}><span class="nm">${esc(o.n)}</span><span class="ef">${esc(o.e)}</span><span class="ct">${own?'✓':no?'✕':!prevOk?'bloq.':TIER_COST[i]+' '+mini('gem')}</span></button>`; };
-    return `<div class="tier">${btn(tier[0])}<span class="or">ou</span>${btn(tier[1])}</div>`;}).join('')}</div>`).join('')}`;
 }
 function mktTab(){
   const r = G.report;
@@ -268,12 +259,13 @@ function mktTab(){
 function renderSide(){
   const panel = document.getElementById('panel'), side = document.getElementById('side');
   document.querySelector('.board').classList.toggle('nogame', !G);
+  renderSky();
   if (!G){ panel.classList.add('closed'); side.innerHTML = ''; return; }
   panel.classList.toggle('closed', !PANEL_OPEN); panel.classList.toggle('full', SHEET_FULL);
   const sz = document.getElementById('psize'); sz.setAttribute('aria-expanded', SHEET_FULL); sz.setAttribute('aria-label', SHEET_FULL?'Reduzir painel':'Ampliar painel');
   document.querySelector('.board').classList.toggle('pclosed', !PANEL_OPEN);
   document.getElementById('ptitle').textContent = TITLES[TAB];
-  side.innerHTML = TAB==='opp'?oppTab():TAB==='local'?localTab():TAB==='tal'?talTab():mktTab();
+  side.innerHTML = TAB==='opp'?oppTab():TAB==='local'?localTab():TAB==='tal'?'':mktTab();   // Talentos usa a tela cheia de renderSky()
   bindSide();
 }
 function startModal(){
@@ -296,7 +288,7 @@ function rulesModal(){
     <li><b>Sol e Vento:</b> ligue a camada no mapa, toque num ponto e prospecte. Uma vez por semestre, você ganha uma carta no lugar que escolheu.</li>
     <li><b>2 ações ${mini('drop')} por semestre:</b> investir numa carta, melhorar um ativo ou vender 49% de um ativo operando.</li>
     <li><b>Cartas:</b> ${mini('coin')} é o que sai do seu caixa, com o ganho por semestre ao lado, e ${mini('crane')} é o tempo de obra. Embaixo, os mesmos ícones do topo mostram o efeito em cada medidor: ${['cut','risk','co2','fleet'].map(k=>`${metIc(k)} ${MET[k].n}`).join(', ')}. Verde ajuda, vermelho atrapalha. Toque nessa faixa para testar na curva do pato e no <b>i</b> para ver os detalhes. Elas somem no fim do semestre.</li>
-    <li><b>Talentos ${mini('gem')}:</b> em cada nível, escolha um de dois. O outro fica bloqueado.</li>
+    <li><b>Talentos ${mini('gem')}:</b> ligue as estrelas a partir do centro. Um talento abre quando um vizinho dele já está ativo. Os pontos não dão para tudo, então escolha um caminho. Arraste e dê zoom para explorar, toque para ver a ficha.</li>
     <li><b>LRCAP em dezembro:</b> baterias nos anos ímpares, térmicas nos pares. Contrato de 15 anos com receita fixa.</li>
     <li><b>Perde</b> se o risco de apagão ou o vertimento chegarem a 100%, ou se o caixa passar de −R$ 300 mi.</li>
     <li><b>Mapa:</b> role ou pince para dar zoom, arraste para mover, toque numa subestação para ver o local.</li></ul></div></div></div>`;
@@ -329,7 +321,7 @@ function modalView(){
       <div class="crowns">${crowns.map(c=>`<span class="${c?'':'off'}">${IC.crown.replace('<svg','<svg class="'+(c?'':'off')+'"')}</span>`).join('')}</div>
       <p class="xs muted" style="text-align:center;margin:0 auto 8px">Meta de GW · Pato sob controle · Sistema seguro</p>
       <div class="box" style="text-align:center"><h3>${esc(O.t)}</h3><p class="small" style="margin:4px auto 6px">${esc(O.d)}</p><div class="bignum">${money(O.sc)}</div>
-      <p class="xs muted" style="margin:4px auto 0">Caixa ${money(G.cash)} + ativos ${money(O.assets)}${esgAlert()?' − 10% ESG':''}${has('c4b')?' × 1,2 IPO':''} × ${fmt(L.mult,1)} da dificuldade${O.win?'':' × 0,5 (missão não cumprida)'}. ${O.isRec?'<b class="pos">Novo recorde!</b>':O.prev!==undefined?`Recorde: ${money(O.prev)}.`:''}</p></div>
+      <p class="xs muted" style="margin:4px auto 0">Caixa ${money(G.cash)} + ativos ${money(O.assets)}${esgAlert()?' − 10% ESG':''}${tf('score')?` × ${fmt(1+tf('score'),2)} IPO`:''} × ${fmt(L.mult,1)} da dificuldade${O.win?'':' × 0,5 (missão não cumprida)'}. ${O.isRec?'<b class="pos">Novo recorde!</b>':O.prev!==undefined?`Recorde: ${money(O.prev)}.`:''}</p></div>
       ${O.cause?`<div class="box cause"><span class="ribbon red">${esc(O.cause.title)}</span>
         <p class="small" style="margin:0 0 6px">Medidor: <b>${O.cause.from} → ${O.cause.to}</b>. ${esc(O.cause.lead)}</p>
         <dl class="kv">${O.cause.rows.map(([n,v,bad])=>`<dt>${esc(n)}</dt><dd class="${bad?'neg':'pos'}">${v}</dd>`).join('')}</dl>
@@ -357,7 +349,6 @@ function bindSide(){
   document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>{ G.sel=b.dataset.goto; if (SHEET_FULL) setSheet(false); drawDyn(); zoomTo(b.dataset.goto); });
   document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{ const [id,k]=b.dataset.up.split(':'); upgrade(+id,k); });
   document.querySelectorAll('[data-farm]').forEach(b=>b.onclick=()=>farmDown(+b.dataset.farm));
-  document.querySelectorAll('[data-tal]').forEach(b=>b.onclick=()=>pickTalent(b.dataset.tal));
   bindCharts();
   document.querySelectorAll('[data-info]').forEach(b=>b.onclick=()=>{ const id=+b.dataset.info, sc=document.getElementById('side'), tp=sc.scrollTop; CINFO.has(id)?CINFO.delete(id):CINFO.add(id); sfx('click'); renderSide(); sc.scrollTop=tp; });
   document.querySelectorAll('.cfx[data-sim]').forEach(b=>b.onclick=()=>{ CHS.sim = +b.dataset.sim; sfx('click'); openTab('mkt'); });

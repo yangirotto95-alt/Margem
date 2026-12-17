@@ -1,9 +1,9 @@
 // Sorteio e montagem das cartas de oportunidade
 // ===================== Cartas de oportunidade =====================
 function dealCards(){
-  const n = 4 + (has('d4b')?1:0);
+  const n = 4 + tf('cards');
   const cards = [];
-  const extra = []; if (has('d1a')) extra.push('solar'); if (has('d1b')) extra.push('wind');
+  const extra = []; if (tf('cardS')) extra.push('solar'); if (tf('cardW')) extra.push('wind');
   const want = [...extra];
   while (want.length < n + extra.length){ const r=rng(); want.push(r<0.30?'solar':r<0.58?'wind':r<0.83?'bess':'gas'); }
   want.forEach(tech=>{ const c = makeCard(tech); if (c && !cards.some(x=>x.se===c.se && x.tech===c.tech)) cards.push(c); });
@@ -23,8 +23,8 @@ function makeCard(tech, seId){
   for (const q of pool){ r -= w(q); if (r<=0){ s=q; break; } }
   const T = TECH[tech];
   const c = {id:G.seq++, tech, se:s.id, capexMW:U(T.cap[0],T.cap[1]), build:T.build, tags:[], extra:0};
-  if (tech==='solar'){ c.fc = T.fc(s)*(has('d1a')?1.05:1); c.ppa = Math.round(U(155,200)/5)*5 + G.ppaAdd + (has('m1a')?15:0); }
-  if (tech==='wind'){ c.fc = T.fc(s)*(has('d1b')?1.05:1); c.ppa = Math.round(U(165,215)/5)*5 + G.ppaAdd + (has('m1a')?15:0); }
+  if (tech==='solar'){ c.fc = T.fc(s); c.ppa = Math.round(U(155,200)/5)*5 + G.ppaAdd; }
+  if (tech==='wind'){ c.fc = T.fc(s); c.ppa = Math.round(U(165,215)/5)*5 + G.ppaAdd; }
   if (tech==='bess'){ c.capexMW *= G.cellDisc; if (rng()<0.25){ c.contract = {price:Math.round(U(1150,1420)/5)*5, yrs:15}; c.tags.push({t:'Já tem CRCAP do LRCAP',k:'down'}); } }
   if (tech==='gas'){ if (rng()<0.30){ c.contract = {price:Math.round(U(1950,2350)/10)*10, yrs:15}; c.tags.push({t:'Já tem contrato de potência',k:'down'}); } }
   const rr = rng();
@@ -40,16 +40,16 @@ function makeCard(tech, seId){
   return c;
 }
 function cardProject(c){
-  const T = TECH[c.tech], capex = (c.capexMW*capexMult() + c.extra)*c.mw;
+  const T = TECH[c.tech], capex = (c.capexMW*capexMult() + (tf('lt')?0:c.extra))*c.mw;
   const eq = capex*eqShare();
-  return {id:0, tech:c.tech, se:c.se, mw:c.mw, fc:c.fc||0, ppa:c.ppa||0, contract:c.contract?{...c.contract}:null,
-    capex, debt:capex-eq, equity:eq, left:Math.max(1,c.build-(has('d3b')?1:0)), cod:G.t+c.build, ups:{}, share:1, hb:0, hs:0};
+  return {id:0, tech:c.tech, se:c.se, mw:c.mw, fc:c.fc||0, ppa:c.ppa?c.ppa+tf('ppa'):0, contract:c.contract?{...c.contract}:null,
+    capex, debt:capex-eq, equity:eq, left:Math.max(1,c.build-tf('build')), cod:G.t+c.build, ups:{}, share:1, hb:0, hs:0};
 }
 function cardStats(c){
   const p = cardProject(c), E = env(G.t);
   const f = yearFlows(p,E,!!p.contract);
   const npv = assetValue(p,E,{fresh:true}) - p.equity;
-  const gen = (c.tech==='solar'||c.tech==='wind') ? c.mw*c.fc*8760*(1-lossOf(p,E))/1000 : null;
+  const gen = (c.tech==='solar'||c.tech==='wind') ? c.mw*fcOf(p)*8760*(1-lossOf(p,E))/1000 : null;
   return {p, f, npv, gen, cashY:(f.net0-f.ds)};
 }
 // Locais bons para prospectar, do melhor para o pior: recurso suficiente e margem para pelo menos 50 MW

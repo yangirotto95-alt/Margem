@@ -124,7 +124,7 @@ r = table(ws, r, H, [
     ['A', 'Investir numa carta', 'Projeto novo', 'Caixa (equity), margem da barra, 1 ação', 'Projeto em obra no mapa', 'equity = CAPEX × 25% (18% com Project finance; +5 p.p. com alerta ESG)', 'invest'],
     ['B', 'Melhorar ativo', 'Upgrade', 'Caixa (equity do upgrade), 1 ação', 'Dívida e CAPEX do projeto, efeito na receita', 'Híbridos não gastam ação com Mestre da hibridização', 'upgrade'],
     ['C', 'Vender 49%', 'Farm-down', '1 ação, participação do ativo', 'Caixa', 'recebe 0,49 × máx(equity, valor) × 1,05; fica com 51% do fluxo', 'farmDown'],
-    ['D', 'Escolher talento', 'Árvore', 'Pontos de talento', 'Efeitos da aba Talentos', 'O outro talento do mesmo nível é bloqueado', 'pickTalent'],
+    ['D', 'Escolher talento', 'Árvore', 'Pontos de talento', 'Efeitos da aba Talentos', 'Abre o caminho para os talentos vizinhos', 'pickTalent'],
     ['E', 'LRCAP de baterias', 'Minigame (pausa o relógio)', 'Barra, MW, contêineres, augmentation, lance', 'Projeto contratado e em obra, caixa (equity), margem, +1 ponto', 'Etapa inicial → contínua → ratificação (aba LRCAP)', 'openLrGame / lrFinish'],
     ['F', 'LRCAP de térmicas', 'Lance simples', 'Térmicas próprias sem contrato', 'Contrato de 15 anos', 'Resolve no fim do semestre contra um preço de corte sorteado', 'resolveLR'],
 ], wraps=(2,3,4,5))
@@ -139,7 +139,7 @@ r = table(ws, r, ['Variável', 'O que é', 'Valor inicial', 'Quem altera', 'Quem
     ['G.speed', 'Velocidade (0 pausa, 1, 2, 3)', 1, 'Botões do topo', 'frame, música'],
     ['G.cash', 'Caixa (R$ mi)', '=Níveis!C2', 'progress, invest, upgrade, farmDown, eventos, talentos, LRCAP', 'Cartas, fim de jogo'],
     ['G.actions', 'Ações no semestre', 2, 'invest, upgrade, farmDown; repõe no fim do semestre', 'Botões'],
-    ['G.pts', 'Pontos de talento', 1, '+1 por semestre, +1 por LRCAP vencido; −custo do talento', 'Árvore'],
+    ['G.pts', 'Pontos de talento', 4, '+1 por semestre, +1 por LRCAP vencido; −custo do talento', 'Árvore'],
     ['G.free[barra]', 'Margem livre de cada subestação (MW)', 'Subestações!E', 'invest, LRCAP, Engenharia de conexão (+25%), evento data center (+100 Pecém)', 'Cartas, minigame'],
     ['G.projects', 'Lista de usinas (tecnologia, MW, dívida, equity, contrato, upgrades, participação)', 'vazia', 'invest, upgrade, farmDown, LRCAP', 'Física, economia, mapa'],
     ['G.expAdd', 'GW extras de exportação do NE', 0, 'Eventos lt (+2) e ltdelay (−1)', 'Curva do pato'],
@@ -184,7 +184,7 @@ r = table(ws, r, ['Tecnologia', 'Código', 'CAPEX mín. (R$ mi/MW)', 'CAPEX máx
           rows, inputs=(2,3,5,6,7,8,9,10), wraps=(11,), fmts={2:'0.00',3:'0.00',4:'0.00',8:'0.0%',12:'0.00',13:'0.000'})
 r = sec(ws, r, 'Observações')
 for t in ['Bateria: O&M de 0,30 inclui TUST e augmentation médio. No minigame do LRCAP o custo vem da engenharia (aba LRCAP) e substitui esse valor.',
-          'Térmica: O&M de 1,20 inclui custo fixo de gás (take-or-pay). Com o talento Gás competitivo cai 25%.',
+          'Térmica: O&M de 1,20 inclui custo fixo de gás (take-or-pay). Com o talento Gás competitivo cai 30%.',
           'CAPEX sorteado na carta: uniforme entre mín. e máx., × multiplicadores (BNDES −8%, Pipeline premium −10%, câmbio +12%, baterias × G.cellDisc).',
           'Faixas inspiradas no caderno de custos do PDE 2035 (solar 3–5,5; eólica 5–7; baterias 5–6 R$ mi/MW).']:
     ws.cell(r, 1, t); r += 1
@@ -498,27 +498,25 @@ widths(ws, {'A': 11, 'B': 8, 'C': 26, 'D': 14, 'E': 12, 'F': 58, 'G': 32})
 
 # ======================= 14. Talentos =======================
 ws = sheet('Talentos')
-r = title(ws, 1, 'Árvore de talentos', 'Em cada nível escolha um de dois; o outro fica bloqueado. O nível exige o anterior do mesmo ramo.')
-code = {'d1a': 'makeCard, dealCards', 'd1b': 'makeCard, dealCards', 'd2a': 'G.free (+25% da margem original)', 'd2b': 'upgrade, upgradeCost', 'd3a': 'Ações por semestre', 'd3b': 'cardProject (obra −1)', 'd4a': 'upgrade (efeito ×1,5)', 'd4b': 'dealCards, capexMult',
-        'm1a': 'makeCard (PPA)', 'm1b': 'yearFlows (merchant ×1,25)', 'm2a': 'LRCAP (lance ×0,92 na classificação)', 'm2b': 'Mostra G.nextEvent', 'm3a': 'yearFlows / minigame (+0,10)', 'm3b': 'LRCAP (preço vencido ×1,10)', 'm4a': 'yearFlows (+R$ 25/MWh)', 'm4b': 'yearFlows (custo fixo ×0,75)',
-        'c1a': 'debtMult (×0,85)', 'c1b': 'capexMult (×0,92)', 'c2a': 'semFlows (+20/sem)', 'c2b': 'eqShare (18%)', 'c3a': 'capexMult ignora câmbio', 'c3b': 'Evento atraso anulado', 'c4a': 'G.cash +1.200', 'c4b': 'Pontuação ×1,2'}
+r = title(ws, 1, 'Árvore de talentos', 'Um talento abre quando pelo menos um dos vizinhos da coluna "Abre com" já está ativo. Os efeitos somam por chave (função tf no código).')
+nomes = {o['id']: o['n'] for b_ in P['TREE'] for o in b_['nodes']}
+t0 = r + 1
 rows = []
 for b_ in P['TREE']:
-    for i, tier in enumerate(b_['tiers']):
-        for j, o in enumerate(tier):
-            rows.append([b_['n'], i+1, P['TIER_COST'][i], 'A' if j == 0 else 'B', o['id'], o['n'], o['e'], code[o['id']]])
-r = table(ws, r, ['Ramo', 'Nível', 'Custo (pontos)', 'Opção', 'Código', 'Talento', 'Efeito', 'Onde age no código'], rows, inputs=(2,), wraps=(6,7))
+    for o in b_['nodes']:
+        rows.append([b_['n'], o['id'], o['n'], o['c'], o['e'], ' ou '.join(nomes[q] for q in o.get('r', [])) or 'Núcleo', ', '.join(f'{k} {v}' for k, v in o['f'].items())])
+r = table(ws, r, ['Ramo', 'Código', 'Talento', 'Custo (pontos)', 'Efeito', 'Abre com', 'Chaves no código'], rows, inputs=(3,), wraps=(5,6,7))
 r = sec(ws, r, 'Orçamento de pontos')
 r = kv(ws, r, [
-    ('Pontos iniciais', 1, '', ''),
+    ('Pontos iniciais', 4, '', ''),
     ('Pontos por semestre', 1, '', 'Ganha no fim de cada um dos 15 semestres'),
-    ('Pontos por LRCAP vencido', 1, '', ''),
+    ('Pontos por LRCAP vencido', 1, '', '2 com Sinal locacional'),
     ('LRCAPs vencidos (suposição)', 2, '', ''),
     ('Total de pontos na partida', f'=B{r}+15*B{r+1}+B{r+2}*B{r+3}', '', ''),
-    ('Custo de um ramo completo', '=SUMIFS(C:C,A:A,"Desenvolvimento",D:D,"A")', '', 'Níveis 1+2+3+3'),
-    ('Ramos completos possíveis', f'=B{r+4}/B{r+5}', '', 'Não dá para completar os três (27 pontos)'),
+    ('Custo da árvore inteira', f'=SUM(D{t0}:D{t0+len(rows)-1})', '', ''),
+    ('Parte da árvore que dá para ligar', f'=B{r+4}/B{r+5}', '', 'Os pontos não dão para tudo: é preciso escolher um caminho'),
 ])
-widths(ws, {'A': 22, 'B': 8, 'C': 10, 'D': 8, 'E': 8, 'F': 26, 'G': 56, 'H': 34})
+widths(ws, {'A': 30, 'B': 9, 'C': 26, 'D': 10, 'E': 56, 'F': 44, 'G': 30})
 
 # ======================= 15. LRCAP =======================
 ws = sheet('LRCAP')

@@ -30,8 +30,8 @@ function curtYear(t){ const y0 = t - t%2; return (neModel(y0,0).share + neModel(
 function reserveParts(t, o={}){
   const L = LV[LVL];
   const rival = G.rivalFirm.filter(r=>r.t<=t).reduce((a,r)=>a+r.gw,0);
-  const P = {base:5, load:-1.15*t*L.lg, drought:-(o.drought ?? G.drought), rival:rival*0.85, player:(playerAgg().firm + (o.extraFirm||0))*1.6};
-  P.RM = P.base + P.load + P.drought + P.rival + P.player;
+  const P = {base:5, load:-1.15*t*L.lg, drought:-(o.drought ?? G.drought), rival:rival*0.85, player:(playerAgg().firm + (o.extraFirm||0))*1.6, demand:tf('rm')};
+  P.RM = P.base + P.load + P.drought + P.rival + P.player + P.demand;
   return P;
 }
 function reserve(t){ return reserveParts(t).RM; }

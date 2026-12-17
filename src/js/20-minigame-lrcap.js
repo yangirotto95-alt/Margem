@@ -23,7 +23,7 @@ function lrNPV(M, bid, D){
   D = D || lrDesign(M); let v = -D.equity;
   for (let y=1;y<=15;y++){
     const pen = 1 - Math.min(1, 1.5*(1-D.avail[y-1]));
-    const rev = bid/1000*M.mw*Math.max(0,pen) + M.mw*(has('m3a')?0.10:0);
+    const rev = bid/1000*M.mw*Math.max(0,pen) + M.mw*tf('anc');
     const cf = rev - D.om - D.tust - 0.09*rev - D.ds - (y===5?D.aug5:0) - (y===10?D.aug10:0) + (y===15?0.08*D.capex:0);
     v += cf/Math.pow(1.10, y+1);
   }
@@ -124,7 +124,7 @@ function lrEngView(M){
     <div class="lrcol" id="lgright">${lrRight(M)}</div></div>`;
 }
 // ----- etapas do leilão -----
-function lrKey(o){ return o.price*betaOf(o.se)*(o.me && has('m2a') ? 0.92 : 1); }
+function lrKey(o){ return o.price*betaOf(o.se)*(o.me ? 1 - tf('lrBid') : 1); }
 function lrInitial(M){
   const D = lrDesign(M);
   M.me = {id:'me', me:true, owner:'Você', se:M.se, mw:M.mw, price:M.bid, floor:lrFloor(M,D)};
@@ -181,15 +181,15 @@ function lrFinish(M, won){
   const cut = Math.round(Math.max(...served.map(o=>o.price), 0));
   let msg;
   if (won){
-    const price = Math.round(M.me.price*(has('m3b')?1.10:1));
+    const price = Math.round(M.me.price*(1 + tf('lrPrice')));
     const D = lrDesign(M), npv = lrNPV(M, price, D);
     if (G.cash < D.equity){ M.ok=false; M.msg=`Você venceu, mas não tinha caixa para o equity de ${money(D.equity)}. O contrato foi executado e a garantia perdida.`; G.cash -= 0.06*M.mw; finishRec(M, lr, cut, 0); return; }
     G.cash -= D.equity;
     const p = {id:G.seq++, tech:'bess', se:M.se, mw:M.mw, fc:0, ppa:0, contract:{price, yrs:15}, capex:D.capex, debt:D.debt, equity:D.equity,
-      left:Math.max(1, 2-(has('d3b')?1:0)), cod:G.t+2, ups:{}, share:1, hb:0, hs:0,
+      left:Math.max(1, 2-tf('build')), cod:G.t+2, ups:{}, share:1, hb:0, hs:0,
       omMW:(D.om + D.tust + (D.aug5/Math.pow(1.1,5) + D.aug10/Math.pow(1.1,10))/AF(0.10,15))/M.mw, avail:Math.max(0,1-1.5*(1-D.avgAvail))};
     p.total = p.left; p.slot = (G.slots[M.se] = (G.slots[M.se]||0)+1) - 1;
-    G.projects.push(p); G.free[M.se] -= M.mw; G.lrWins++; G.pts++;
+    G.projects.push(p); G.free[M.se] -= M.mw; G.lrWins++; G.pts += 1 + tf('lrPts');
     M.ok = true; M.price = price; M.npv = npv;
     M.msg = `Você contratou ${M.mw} MW em ${SE[M.se].n} a R$ ${fmt(price)} mil/MW.ano por 15 anos. A obra começa agora.`;
     finishRec(M, lr, cut, M.mw);
@@ -223,7 +223,7 @@ const STLR = {atendida:'ATENDIDA', marginal:'MARGINAL', nao:'NÃO ATENDIDA', for
 function lrAuctionView(M){
   const me = M.me, cur = lrCur(M), st = me.active ? me.status : 'fora';
   const col = {atendida:'green', marginal:'purple', nao:'red', fora:'red'}[st];
-  const cover = Math.max(300, Math.round(((cur-5)/betaOf(M.se)/(has('m2a')?0.92:1))/5)*5);
+  const cover = Math.max(300, Math.round(((cur-5)/betaOf(M.se)/(1 - tf('lrBid')))/5)*5);
   return `<div class="lrg"><div class="lrcol">
       <div class="box dark"><span class="ribbon">Preço corrente · rodada ${M.round}</span>
         <div class="callouts"><div>Preço corrente (com β)<b>R$ ${fmt(cur)}</b></div><div>Demanda<b>${fmt(M.d)} MW</b></div><div>Seu lance<b>R$ ${fmt(me.price)}</b></div><div>Seu VPL zero<b>R$ ${fmt(me.floor)}</b></div></div>
@@ -271,7 +271,7 @@ function bindLrGame(M){
   if ($('lgend')) $('lgend').onclick = ()=>{ lrFinish(M,false); render(); };
   const go = v=>{ lrRound(M, v); sfx(M.me.status==='atendida'?'coin':'click'); render(); };
   if ($('lgsend')) $('lgsend').onclick = ()=>{ const v = Math.round((+$('lgnb').value||0)/5)*5; if (v>M.me.price-5 || v<300){ sfx('err'); return; } go(v); };
-  if ($('lgcover')) $('lgcover').onclick = ()=>{ const cur = lrCur(M); go(Math.min(M.me.price-5, Math.max(300, Math.round(((cur-5)/betaOf(M.se)/(has('m2a')?0.92:1))/5)*5))); };
+  if ($('lgcover')) $('lgcover').onclick = ()=>{ const cur = lrCur(M); go(Math.min(M.me.price-5, Math.max(300, Math.round(((cur-5)/betaOf(M.se)/(1 - tf('lrBid')))/5)*5))); };
   if ($('lghold')) $('lghold').onclick = ()=>go(null);
   if ($('lgraty')) $('lgraty').onclick = ()=>{ const f = M.me.part/M.mw; M.mw = M.me.part; M.n0 = Math.ceil(M.n0*f); M.n5 = Math.round(M.n5*f); M.n10 = Math.round(M.n10*f); M.me.mw = M.mw; M.me.status='atendida'; M.log.unshift(`Você ratificou ${M.mw} MW.`); lrFinish(M,true); render(); };
   if ($('lgratn')) $('lgratn').onclick = ()=>{ M.me.active=false; M.me.why='não ratificou'; lrFinish(M,false); render(); };
