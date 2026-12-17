@@ -15,7 +15,7 @@ const TIC = {
   cards:'<rect x="4" y="6" width="9" height="14" rx="1.8"/><path d="M9 3.5h9a2 2 0 0 1 2 2V17"/><path d="M8.5 10.5v5M6 13h5"/>',
   deal:'<path d="M6 3h9l4 4v14H6zM9 10h7M9 14h4"/><circle cx="15.5" cy="17" r="1.6"/>',
   leaf:'<path d="M5 19C4 10 9 4.5 20 4c.5 10-4.5 15.5-13 13.5M5 20c1.5-5 4.5-8.5 9-10.5"/>',
-  spill:'<circle cx="12" cy="8" r="3.5"/><path d="M3 15.5c3-2 4.5 2 7.5 0s4.5 2 7.5 0 3 0 3 0M3 20c3-2 4.5 2 7.5 0s4.5 2 7.5 0 3 0 3 0"/>',
+  spill:'<path d="M4 6.5h16M9 6.5V3.5h6v3M5.5 6.5L7 21h10l1.5-14.5M13 9.5l-3 4.5h4l-3 4"/>',
   target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l7-7M16.5 4.5V7.5h3"/>',
   gavel:'<path d="M8 10l6-6 5 5-6 6zM10.5 12.5L4 19M13 21h8"/>',
   eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
