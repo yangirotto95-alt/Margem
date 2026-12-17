@@ -64,7 +64,7 @@ function simBox(c){
     : {solar:'Gera ao meio-dia, quando já sobra sol: a barriga do pato afunda e a ponta não melhora.', wind:'Gera mais à noite: ajuda um pouco na ponta, mas soma energia quando já sobra.',
        bess:'Guarda a sobra do meio-dia e devolve na rampa: alivia a barriga e o pescoço do pato.', gas:'Não mexe na curva, mas entrega potência firme na ponta e reduz o apagão.'}[c.tech];
   const row = (n,a,b,d)=>`<div>${n}<b>${fmt(a,d)}% → ${fmt(b,d)}%</b><em class="${Math.abs(b-a)<0.005?'':b>a?'up':'dn'}">${Math.abs(b-a)<0.005?'não muda':`${b>a?'piora':'melhora'} ${fmt(Math.abs(b-a),d)} p.p.`}</em></div>`;
-  return `<div class="simres"><p>${say}</p><div class="callouts">${row('Energia vertida',now.cut,w.cut,2)}${row('Risco de apagão',now.risk,w.risk,1)}</div>
+  return `<div class="simres"><p>${say}</p><div class="callouts">${row(metIc('cut')+' Vertido',now.cut,w.cut,2)}${row(metIc('risk')+' Apagão',now.risk,w.risk,1)}</div>
     <div class="cfoot"><span>Efeito com a obra pronta (${st.p.left} sem)</span><button class="btn sm" data-inv="${c.id}" ${ok?'':'disabled'}>${G.actions<1?'Sem ações':!ok?'Sem caixa':`Investir ${money(st.p.equity)}`}</button></div></div>`;
 }
 function duckBox(){

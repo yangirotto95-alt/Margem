@@ -25,17 +25,17 @@ function renderTop(){
   const mw = fleetMW(), bmw = buildMW();
   const bar = (ic,bg,pct,col,label,val,sub,extra='') => `<div class="mtr"><div class="top"><span class="ic" style="background:${bg}">${ic}</span><b>${label}</b><em>${val}</em></div><div class="bar">${extra}<i style="width:${clamp(pct,0,100)}%;background:${col}"></i></div><div class="sub">${sub}</div></div>`;
   mt.innerHTML =
-    bar(IC.spill,'linear-gradient(#ff8a6b,#e0402a)',M.curt,'linear-gradient(#ff8a6b,#e0402a)','Vertido',`${fmt(M.share*100,1)}%`,'moratória em 22%') +
+    bar(MET.cut.ic,MET.cut.bg,M.curt,'linear-gradient(#ff8a6b,#e0402a)',MET.cut.n,`${fmt(M.share*100,1)}%`,'moratória em 22%') +
     riskBar(bar, M) +
-    bar(IC.cloud,'linear-gradient(#b6c2cf,#6d7c8d)',em/1.5*100,'linear-gradient(#b6c2cf,#6d7c8d)','CO₂',`${fmt(em,2)} Mt`,em>1.5?'alerta ESG!':'limite 1,5 Mt/ano') +
-    bar(IC.fleet,'linear-gradient(#7af0a0,#1ea85a)',mw/L.goal*100,'linear-gradient(#8be25a,#43a51e)','Frota',`${fmt(mw/1000,2)}<small>/${fmt(L.goal/1000,1)} GW</small>`,bmw?`+${fmt(bmw)} MW em obra`:'em operação',`<s style="width:${clamp((mw+bmw)/L.goal*100,0,100)}%"></s>`);
+    bar(MET.co2.ic,MET.co2.bg,em/1.5*100,'linear-gradient(#b6c2cf,#6d7c8d)',MET.co2.n,`${fmt(em,2)} Mt`,em>1.5?'alerta ESG!':'limite 1,5 Mt/ano') +
+    bar(MET.fleet.ic,MET.fleet.bg,mw/L.goal*100,'linear-gradient(#8be25a,#43a51e)',MET.fleet.n,`${fmt(mw/1000,2)}<small>/${fmt(L.goal/1000,1)} GW</small>`,bmw?`+${fmt(bmw)} MW em obra`:'em operação',`<s style="width:${clamp((mw+bmw)/L.goal*100,0,100)}%"></s>`);
 }
 // Medidor de apagão com a projeção para o fim do semestre (faixa clara) e alerta quando passa de 100%
 function riskBar(bar, M){
   const r1 = G.t<15 ? riskAhead(1) : null, hot = r1 && r1.risk>=100, warm = r1 && r1.risk>=85;
   const mon = G.t%2 ? 'dez' : 'jun';
   const sub = r1 ? `${hot?'⚠ ':''}em ${mon} vai a ${fmt(r1.risk)}%` : `reserva ${M.RM>=0?'+':''}${fmt(M.RM,1)} GW`;
-  const h = bar(IC.bolt,'linear-gradient(#ffe36b,#f0a400)',M.risk,'linear-gradient(#ffd23f,#ff7a1a)','Apagão',`${fmt(M.risk)}%${r1?`<small class="to" title="previsão para o fim do semestre"> → ${fmt(r1.risk)}%</small>`:''}`,sub, r1?`<s class="proj" style="width:${clamp(r1.risk,0,100)}%"></s>`:'');
+  const h = bar(MET.risk.ic,MET.risk.bg,M.risk,'linear-gradient(#ffd23f,#ff7a1a)',MET.risk.n,`${fmt(M.risk)}%${r1?`<small class="to" title="previsão para o fim do semestre"> → ${fmt(r1.risk)}%</small>`:''}`,sub, r1?`<s class="proj" style="width:${clamp(r1.risk,0,100)}%"></s>`:'');
   return hot ? h.replace('<div class="mtr">','<div class="mtr hot">') : warm ? h.replace('<div class="mtr">','<div class="mtr warm">') : h;
 }
 // Caixa de alerta do ONS na aba Investir
@@ -117,25 +117,35 @@ function liveUI(){
 function cardHead(art, cls, title, sub, right=''){
   return `<div class="chead"><div class="cicon ${cls}">${techIcon(art)}</div><div class="ctitle"><b>${title}</b>${sub}</div>${right}</div>`;
 }
+// Efeito da carta em cada medidor do topo, como se a obra já estivesse pronta
+function cardFx(c){
+  const read = () => ({cut:curtYear(G.t)*100, risk:riskMeter(G.t), co2:emissions(), fleet:fleetMW()/1000});
+  const a = read(), b = withCard(c, read);
+  return [['cut',2,'%',-1],['risk',1,'%',-1],['co2',2,' Mt',-1],['fleet',2,' GW',1]].map(([k,d,u,good])=>{ const x = b[k]-a[k], z = Math.abs(x) < 0.5/10**d; return {k, d:z?0:x, cls:z?'zero':x*good>0?'pos':'neg', txt:z?'–':`${x>0?'↑':'↓'}${fmt(Math.abs(x),d)}${u}`}; });
+}
+const CINFO = new Set();   // cartas com os detalhes abertos
+// Frente da carta só com ícones e números; o que é técnico fica no botão "i"
 function oppCard(c){
-  const s = SE[c.se], st = cardStats(c), L = LV[LVL];
-  const okCash = G.cash >= st.p.equity, okAct = G.actions>=1;
-  let res = '';
-  if (c.tech==='solar') res = `<div>Irradiação <b>${fmt(s.ghi,1)} kWh/m²/dia</b></div><div>Fator de capacidade <b>${fmt(c.fc*100,1)}%</b> · gera das 6h às 18h</div>`;
-  if (c.tech==='wind') res = `<div>Vento <b>${fmt(s.v,1)} m/s</b> a 120 m</div><div>Fator de capacidade <b>${fmt(c.fc*100,1)}%</b> · forte à noite e no 2º sem</div>`;
-  if (c.tech==='bess') res = `<div>Vertimento local <b>${SUB[SUBOF[c.se]].f>=0.9?'alto':SUB[SUBOF[c.se]].f>=0.5?'médio':'baixo'}</b> (${esc(SUB[SUBOF[c.se]].n)})</div><div>Carrega ao meio-dia, entrega na ponta · 4 h</div>`;
-  if (c.tech==='gas') res = `<div>Gás <b>${esc(s.pipe)}</b></div><div>Poluição local <b>${['baixa','média','alta'][s.pop]}</b> · 1,25 kt CO₂/MW.ano</div>`;
-  const revTxt = c.tech==='solar'||c.tech==='wind' ? `PPA R$ ${fmt(c.ppa)}/MWh` : c.contract ? `R$ ${fmt(c.contract.price)} mil/MW.ano` : 'merchant (PLD)';
-  const fx = c.tech==='solar'?[['vertimento ↑','up']]:c.tech==='wind'?[['vertimento ↑','up'],['firmeza leve','down']]:c.tech==='bess'?[['vertimento ↓','down'],['apagão ↓','down']]:[['apagão ↓↓','down'],['CO₂ ↑','up']];
-  const v = L.showNpv ? st.npv : st.cashY;
-  const nm = ({solar:'Solar',wind:'Eólica',bess:'Bateria',gas:'Térmica'})[c.tech];
-  return `<div class="box card">${cardHead(c.tech, TCOL[c.tech], `${nm} · ${c.mw} MW`, `<button class="loc" data-goto="${c.se}">${esc(s.n)} · ${s.uf}</button>`,
-      `<div class="ckey"><small>${L.showNpv?'VPL':'Caixa/ano'}</small><b class="${v>=0?'pos':'neg'}">${v>=0?'+':''}${money(v)}</b></div>`)}
-    <div class="anums three"><div><small>Seu equity</small><b class="${okCash?'':'neg'}">${money(st.p.equity)}</b></div><div><small>CAPEX</small><b>${money(st.p.capex)}</b></div><div><small>${st.gen!==null?'Geração/ano':'Receita'}</small><b>${st.gen!==null?fmt(st.gen,0)+' GWh':revTxt}</b></div></div>
-    <div class="res-lines">${res}</div>
-    <div class="chips">${st.gen!==null?`<span class="chip">${revTxt}</span>`:''}<span class="chip">obra ${Math.max(1,c.build-(has('d3b')?1:0))} sem</span>${fx.map(([t,k])=>`<span class="chip ${k}">${t}</span>`).join('')}${c.tags.map(g=>`<span class="chip ${g.k}">${esc(g.t)}</span>`).join('')}<button class="chip sim" data-sim="${c.id}">Testar na curva ›</button></div>
-    <div class="cfoot"><div class="seg" role="group" aria-label="Potência em MW">${c.opts.map(m=>`<button data-mw="${c.id}:${m}" aria-pressed="${m===c.mw}">${m}</button>`).join('')}</div><span class="xs muted">MW</span>
-    <button class="btn sm" data-inv="${c.id}" ${okCash&&okAct?'':'disabled'}>${!okAct?'Sem ações':!okCash?'Sem caixa':`Investir · 1${mini('drop')}`}</button></div></div>`;
+  const s = SE[c.se], st = cardStats(c), L = LV[LVL], open = CINFO.has(c.id), sub = SUB[SUBOF[c.se]];
+  const okCash = G.cash >= st.p.equity, okAct = G.actions>=1, v = L.showNpv ? st.npv : st.cashY, perSem = st.cashY/2;
+  const brl = x => money(x).replace('R$ ',''), sign = x => x>=0?'+':'';
+  const it = (ic,txt,label,cls='') => `<span class="${cls}" title="${label}" aria-label="${label}: ${txt}">${ic}<b>${txt}</b></span>`;
+  const res = c.tech==='solar' ? it(SUNI, fmt(s.ghi,1), 'Irradiação, kWh/m²/dia') : c.tech==='wind' ? it(WINDI, fmt(s.v,1), 'Vento, m/s')
+    : it(IC.deal, c.contract?`${c.contract.yrs} anos`:'PLD', c.contract?'Contrato de receita fixa':'Receita de mercado, sem contrato');
+  const fx = cardFx(c), warn = c.tags.some(g=>g.k==='warn'||g.k==='up');
+  const rows = [['CAPEX',money(st.p.capex)], ['Seu equity',money(st.p.equity)], ['Caixa por ano',sign(st.cashY)+money(st.cashY)],
+    ['Receita', c.ppa?`PPA R$ ${fmt(c.ppa)}/MWh`:c.contract?`R$ ${fmt(c.contract.price)} mil/MW.ano`:'merchant (PLD)'],
+    ...(st.gen!==null?[['Geração',`${fmt(st.gen,0)} GWh/ano`],['Fator de capacidade',`${fmt(c.fc*100,1)}%`]]:[]),
+    ...(c.tech==='solar'?[['Irradiação',`${fmt(s.ghi,1)} kWh/m²/dia`]]:c.tech==='wind'?[['Vento a 120 m',`${fmt(s.v,1)} m/s`]]
+      :c.tech==='bess'?[['Duração','4 h'],['Vertimento local',sub.f>=0.9?'alto':sub.f>=0.5?'médio':'baixo']]:[['Gás',esc(s.pipe)],['Poluição local',['baixa','média','alta'][s.pop]]])];
+  return `<div class="box card opp">${cardHead(c.tech, TCOL[c.tech], `${TNAME[c.tech]} ${c.mw} MW`, `<button class="loc" data-goto="${c.se}">${esc(s.n)} · ${s.uf}${c.mine?' ★':''}</button>`,
+      `<div class="ckey"><small>${L.showNpv?'VPL':'Caixa/ano'}</small><b class="${v>=0?'pos':'neg'}">${sign(v)}${brl(v)}</b></div>`)}
+    <div class="cmain">${it(IC.coin, brl(st.p.equity), 'Seu equity', okCash?'':'neg')}${it('', `${sign(perSem)}${brl(perSem)}/sem`, 'Caixa por semestre', perSem>=0?'pos':'neg')}${it(IC.crane, `${st.p.left} sem`, 'Obra')}${res}</div>
+    <button class="cfx" data-sim="${c.id}" aria-label="Efeito nos medidores: ${fx.map(f=>`${MET[f.k].n} ${f.txt}`).join(', ')}. Testar na curva do pato">${fx.map(f=>`<span class="${f.cls}" title="${MET[f.k].n}">${metIc(f.k)}${f.txt}</span>`).join('')}<i aria-hidden="true">›</i></button>
+    ${open?`<div class="cinfo"><dl class="kv">${rows.map(([k,x])=>`<dt>${k}</dt><dd>${x}</dd>`).join('')}</dl><div class="chips">${c.tags.map(g=>`<span class="chip ${g.k}">${esc(g.t)}</span>`).join('')}</div></div>`:''}
+    <div class="cfoot"><div class="seg" role="group" aria-label="Potência em MW">${c.opts.map(m=>`<button data-mw="${c.id}:${m}" aria-pressed="${m===c.mw}">${m}</button>`).join('')}</div>
+    <button class="ibtn ${warn?'warn':''}" data-info="${c.id}" aria-expanded="${open}" aria-label="${warn?'Detalhes, com um aviso':'Detalhes'}">${warn?'!':'i'}</button>
+    <button class="btn sm" data-inv="${c.id}" ${okCash&&okAct?'':'disabled'}>${!okAct?'Sem ações':!okCash?'Sem caixa':`Investir ${mini('drop')}`}</button></div></div>`;
 }
 function lrBox(){
   const lr = lrNow(); if (!lr) return '';
@@ -285,7 +295,7 @@ function rulesModal(){
     <li><b>Mercado:</b> teste uma carta na curva do pato antes de investir e veja o efeito no vertimento e no apagão.</li>
     <li><b>Sol e Vento:</b> ligue a camada no mapa, toque num ponto e prospecte. Uma vez por semestre, você ganha uma carta no lugar que escolheu.</li>
     <li><b>2 ações ${mini('drop')} por semestre:</b> investir numa carta, melhorar um ativo ou vender 49% de um ativo operando.</li>
-    <li><b>Cartas</b> mostram o recurso do local (sol, vento, gás), CAPEX, seu equity e o VPL. Somem no fim do semestre.</li>
+    <li><b>Cartas:</b> ${mini('coin')} é o que sai do seu caixa, com o ganho por semestre ao lado, e ${mini('crane')} é o tempo de obra. Embaixo, os mesmos ícones do topo mostram o efeito em cada medidor: ${['cut','risk','co2','fleet'].map(k=>`${metIc(k)} ${MET[k].n}`).join(', ')}. Verde ajuda, vermelho atrapalha. Toque nessa faixa para testar na curva do pato e no <b>i</b> para ver os detalhes. Elas somem no fim do semestre.</li>
     <li><b>Talentos ${mini('gem')}:</b> em cada nível, escolha um de dois. O outro fica bloqueado.</li>
     <li><b>LRCAP em dezembro:</b> baterias nos anos ímpares, térmicas nos pares. Contrato de 15 anos com receita fixa.</li>
     <li><b>Perde</b> se o risco de apagão ou o vertimento chegarem a 100%, ou se o caixa passar de −R$ 300 mi.</li>
@@ -349,7 +359,8 @@ function bindSide(){
   document.querySelectorAll('[data-farm]').forEach(b=>b.onclick=()=>farmDown(+b.dataset.farm));
   document.querySelectorAll('[data-tal]').forEach(b=>b.onclick=()=>pickTalent(b.dataset.tal));
   bindCharts();
-  document.querySelectorAll('.chip[data-sim]').forEach(b=>b.onclick=()=>{ CHS.sim = +b.dataset.sim; sfx('click'); openTab('mkt'); });
+  document.querySelectorAll('[data-info]').forEach(b=>b.onclick=()=>{ const id=+b.dataset.info, sc=document.getElementById('side'), tp=sc.scrollTop; CINFO.has(id)?CINFO.delete(id):CINFO.add(id); sfx('click'); renderSide(); sc.scrollTop=tp; });
+  document.querySelectorAll('.cfx[data-sim]').forEach(b=>b.onclick=()=>{ CHS.sim = +b.dataset.sim; sfx('click'); openTab('mkt'); });
   document.querySelectorAll('[data-pmask]').forEach(b=>b.onclick=()=>{ if (SHEET_FULL) setSheet(false); setMask(b.dataset.pmask); zoomTo(null); });
   document.querySelectorAll('[data-prosp]').forEach(b=>b.onclick=()=>prospect(b.dataset.prosp, G.sel));
   const rp = document.getElementById('rep'); if (rp) rp.ontoggle = ()=>{ REP_OPEN = rp.open; };

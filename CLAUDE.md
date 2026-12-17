@@ -60,6 +60,7 @@ JavaScript puro, sem framework e sem bundler. Os módulos em `src/js/` são scri
 - Tempo parado precisa ser visto e ouvido (pedido do Yan em 15/12/2026): mapa cinza com animações congeladas, selo "Tempo parado", som ao parar e ao voltar, música abafada sem bateria (`syncStop()` em 18-interface.js, `stopped()` em 12-tempo-real.js).
 - Gráficos e camadas precisam servir a uma decisão (o Yan não achava função neles): no Mercado dá para testar uma carta na curva do pato antes de investir; nas camadas Sol e Vento dá para prospectar um local (uma vez por semestre, R$ 5 mi, `PROSP`) e receber uma carta nele. A leitura dos gráficos fica numa faixa embaixo, nunca sobre o desenho.
 - Apagão e vertimento nunca podem surpreender: o medidor mostra a previsão do fim do semestre e a derrota explica a causa parcela por parcela.
+- Carta de oportunidade com ícones e números, quase sem texto (pedido do Yan em 17/12/2026): moeda = equity, capacete = obra, e uma faixa com os mesmos quatro medidores do topo (`MET` em 15-icones.js, fonte única de ícone, cor e nome). O técnico (CAPEX, PPA, fator de capacidade, avisos) fica no botão "i".
 - Cartas aparecem em painel para o jogador pensar (nada de "bolhas" de dinheiro para clicar).
 - Feedback do Yan: técnico demais fica chato. Manter lúdico, com a engenharia no minigame.
 - Recorde pessoal em localStorage, sem ranking online.

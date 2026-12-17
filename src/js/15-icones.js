@@ -14,8 +14,18 @@ const IC = {
  pin:`<svg viewBox="0 0 40 40"><path d="M20 37s-11-11-11-19a11 11 0 0 1 22 0c0 8-11 19-11 19z" fill="#ff6b3d" stroke="#0b1f3a" stroke-width="2.5"/><circle cx="20" cy="18" r="4.5" fill="#fff" stroke="#0b1f3a" stroke-width="2"/></svg>`,
  tree:`<svg viewBox="0 0 40 40"><path d="M20 30V20M20 20l-9-7M20 20l9-7" stroke="#0b1f3a" stroke-width="5" stroke-linecap="round"/><path d="M20 30V20M20 20l-9-7M20 20l9-7" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="32" r="5" fill="#3ee08a" stroke="#0b1f3a" stroke-width="2.5"/><circle cx="10" cy="11" r="5" fill="#a35bff" stroke="#0b1f3a" stroke-width="2.5"/><circle cx="30" cy="11" r="5" fill="#ffc933" stroke="#0b1f3a" stroke-width="2.5"/></svg>`,
  chart:`<svg viewBox="0 0 40 40"><rect x="5" y="20" width="7" height="14" rx="1.5" fill="#3fc6ff" stroke="#0b1f3a" stroke-width="2.5"/><rect x="16" y="12" width="7" height="22" rx="1.5" fill="#ffc933" stroke="#0b1f3a" stroke-width="2.5"/><rect x="27" y="6" width="7" height="28" rx="1.5" fill="#6fd23c" stroke="#0b1f3a" stroke-width="2.5"/></svg>`,
+ crane:`<svg viewBox="0 0 24 24"><path d="M3 18h18v3H3z" fill="#0b1f3a"/><path d="M4 18a8 8 0 0 1 16 0z" fill="#ffb21a" stroke="#0b1f3a" stroke-width="1.6"/><path d="M10 10.4V7.6h4v2.8M12 10v5" fill="none" stroke="#0b1f3a" stroke-width="1.6"/></svg>`,
+ deal:`<svg viewBox="0 0 24 24"><path d="M5 2.5h10l4 4v15H5z" fill="#fff" stroke="#0b1f3a" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 9h8M8 12.5h5" stroke="#2f72e8" stroke-width="1.8" stroke-linecap="round"/><circle cx="15" cy="17" r="2.6" fill="#3ee08a" stroke="#0b1f3a" stroke-width="1.4"/></svg>`,
  crown:`<svg viewBox="0 0 62 52"><path d="M6 40L3 12l15 12 13-20 13 20 15-12-3 28z" fill="#ffcf3f" stroke="#0b1f3a" stroke-width="3.5" stroke-linejoin="round"/><rect x="6" y="38" width="50" height="9" rx="3" fill="#e89c00" stroke="#0b1f3a" stroke-width="3.5"/><circle cx="31" cy="26" r="4" fill="#3fc6ff" stroke="#0b1f3a" stroke-width="2"/></svg>`
 };
+// Os quatro medidores do topo. Cartas e gráficos usam o mesmo ícone, cor e nome
+const MET = {
+  cut:  {n:'Vertido', ic:IC.spill, bg:'linear-gradient(#ff8a6b,#e0402a)'},
+  risk: {n:'Apagão',  ic:IC.bolt,  bg:'linear-gradient(#ffe36b,#f0a400)'},
+  co2:  {n:'CO₂',     ic:IC.cloud, bg:'linear-gradient(#b6c2cf,#6d7c8d)'},
+  fleet:{n:'Frota',   ic:IC.fleet, bg:'linear-gradient(#7af0a0,#1ea85a)'}
+};
+const metIc = k => `<span class="mic" style="background:${MET[k].bg}">${MET[k].ic}</span>`;
 const mini = k => `<span class="mini">${IC[k]}</span>`;
 const TCOL = {solar:'f-solar', wind:'f-wind', bess:'f-bess', gas:'f-gas'};
 

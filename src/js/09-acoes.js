@@ -15,7 +15,7 @@ function prospect(tech, se){
   if (G.over || G.prosp || G.cash<PROSP.cost || G.cards.some(c=>c.se===se && c.tech===tech)) return;
   const c = makeCard(tech, se); if (!c) return;
   G.cash -= PROSP.cost; G.prosp = true;
-  c.tags.unshift({t:'Prospectada por você',k:'down'}); G.cards.unshift(c);
+  c.mine = true; c.tags.unshift({t:'Prospectada por você',k:'down'}); G.cards.unshift(c);
   pushNews(`${semName(G.t)}: seu estudo de ${tech==='solar'?'irradiação':'vento'} em ${SE[se].n} virou uma oportunidade.`);
   TAB = 'opp'; sfx('coin'); setMask('none'); render(); document.getElementById('side').scrollTop = 0;
   toast('Carta nova!', SE[se].n);

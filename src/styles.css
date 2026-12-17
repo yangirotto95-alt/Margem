@@ -313,7 +313,22 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .simres{margin-bottom:10px;font-size:12px}
 .simres p{margin:0;line-height:1.4}
 .simres .cfoot{margin-top:8px;font-size:11px;color:#b9cde3}
-.chip.sim{border:0;cursor:pointer;background:#dcebfb;color:#17528f;padding:4px 10px;border-radius:11px}
+.mic{display:inline-grid;place-items:center;flex:none;width:17px;height:17px;border-radius:50%;vertical-align:-4px}
+.mic svg{width:11px;height:11px}
+.box.opp{gap:8px}
+.cmain{display:flex;align-items:center;justify-content:space-between;gap:4px 8px}
+.cmain span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.cmain svg{flex:none;width:19px;height:19px}
+.cmain b{font-family:var(--f-disp);font-weight:400;font-size:14.5px;color:var(--navy);font-variant-numeric:tabular-nums}
+.cmain .pos b{color:#2b7f12} .cmain .neg b{color:#c42a1c}
+.cfx{display:grid;grid-template-columns:1.1fr 1fr 1.1fr 1.25fr auto;align-items:center;gap:4px;width:100%;min-height:34px;padding:5px 8px;border:0;border-radius:10px;background:#eef4fa;font-family:var(--f-body);font-weight:800;font-size:12.5px;color:var(--navy);cursor:pointer;font-variant-numeric:tabular-nums}
+.cfx span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.cfx .pos{color:#277010} .cfx .neg{color:#b3281b} .cfx .zero{color:var(--muted)} .cfx .zero .mic{opacity:.4}
+.cfx i{font-style:normal;font-size:16px;line-height:1;color:#1f66b5}
+.cinfo{display:grid;gap:6px}
+@media (max-width:350px){.cmain b{font-size:13px}.cmain svg{width:16px;height:16px}.cfx{font-size:11px;padding:5px 6px}.cfx span{gap:2px}.opp .seg button{min-width:28px;padding:2px 5px}.opp .btn.sm{padding:5px 9px}}
+.ibtn{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:#e3edf8;font-family:var(--f-disp);font-weight:400;font-size:15px;color:#1f66b5;cursor:pointer}
+.ibtn.warn{background:#fff1cf;color:#8a5000} .ibtn[aria-expanded="true"]{background:#1f66b5;color:#fff}
 /* prospecção */
 .prosp{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:12px;background:#fff6d8;font-size:11.5px;line-height:1.3}
 .prosp span{flex:1;min-width:0} .prosp b{display:block;font-size:12.5px;color:var(--navy)}
