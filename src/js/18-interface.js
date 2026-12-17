@@ -288,7 +288,7 @@ function rulesModal(){
     <li><b>Sol e Vento:</b> ligue a camada no mapa, toque num ponto e prospecte. Uma vez por semestre, você ganha uma carta no lugar que escolheu.</li>
     <li><b>2 ações ${mini('drop')} por semestre:</b> investir numa carta, melhorar um ativo ou vender 49% de um ativo operando.</li>
     <li><b>Cartas:</b> ${mini('coin')} é o que sai do seu caixa, com o ganho por semestre ao lado, e ${mini('crane')} é o tempo de obra. Embaixo, os mesmos ícones do topo mostram o efeito em cada medidor: ${['cut','risk','co2','fleet'].map(k=>`${metIc(k)} ${MET[k].n}`).join(', ')}. Verde ajuda, vermelho atrapalha. Toque nessa faixa para testar na curva do pato e no <b>i</b> para ver os detalhes. Elas somem no fim do semestre.</li>
-    <li><b>Talentos ${mini('gem')}:</b> ligue as estrelas a partir do centro. Um talento abre quando um vizinho dele já está ativo. Os pontos não dão para tudo, então escolha um caminho. Arraste e dê zoom para explorar, toque para ver a ficha.</li>
+    <li><b>Talentos ${mini('gem')}:</b> energize a rede a partir do gerador no centro. Um talento abre quando um vizinho dele já está ligado. Os pontos não dão para tudo, então escolha um caminho. Arraste e dê zoom para explorar, toque para ver a ficha.</li>
     <li><b>LRCAP em dezembro:</b> baterias nos anos ímpares, térmicas nos pares. Contrato de 15 anos com receita fixa.</li>
     <li><b>Perde</b> se o risco de apagão ou o vertimento chegarem a 100%, ou se o caixa passar de −R$ 300 mi.</li>
     <li><b>Mapa:</b> role ou pince para dar zoom, arraste para mover, toque numa subestação para ver o local.</li></ul></div></div></div>`;

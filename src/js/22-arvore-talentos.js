@@ -1,5 +1,5 @@
-// Árvore de talentos em constelação: tela cheia, zoom, arraste e ficha do talento
-// ===================== Constelação =====================
+// Árvore de talentos em diagrama unifilar: tela cheia, zoom, arraste e ficha do talento
+// ===================== Unifilar =====================
 const TCOR = {d:{c:'#ff7a55',l:'#ffc2ad',bg:'#c9452a'}, m:{c:'#45c4ff',l:'#b5e8ff',bg:'#1c7fc0'}, c:{c:'#ffc63d',l:'#ffe6a0',bg:'#b97800'}};
 // Ícones em traço, 24 x 24
 const TIC = {
@@ -31,9 +31,8 @@ const TIC = {
   recycle:'<path d="M5 12a7 7 0 0 1 12-5l2 2M19 4.5V9h-4.5M19 12a7 7 0 0 1-12 5l-2-2M5 19.5V15h4.5"/>',
   people:'<circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2.5 19c0-4 2.5-6 5.5-6s5.5 2 5.5 6M14.5 14c3.5-1 7 1 7 5"/>'
 };
-const SKY_S = 1.35;   // afastamento entre os nós
-// posição final de cada nó: gira o desenho do ramo em volta do núcleo
-TREE.forEach(b=>{ const a = b.rot*Math.PI/180; b.nodes.forEach(o=>{ const T = TAL[o.id], x = o.x*SKY_S, y = -o.y*SKY_S; T.X = x*Math.cos(a)-y*Math.sin(a); T.Y = x*Math.sin(a)+y*Math.cos(a); }); });
+const SKY_U = 110;   // tamanho de um passo da malha
+TREE.forEach(b=>b.nodes.forEach(o=>{ const T = TAL[o.id]; T.X = o.x*SKY_U; T.Y = o.y*SKY_U; }));
 const SKYBOX = (()=>{ const X = Object.values(TAL).map(t=>t.X), Y = Object.values(TAL).map(t=>t.Y); return {x0:Math.min(...X)-48, x1:Math.max(...X)+48, y0:Math.min(...Y)-48, y1:Math.max(...Y)+62}; })();
 let SKY = {x:0, y:0, k:1}, SKY_HOME = true, SKY_SEL = null, SKY_ANIM = 0;   // x,y = centro da vista; k = pixels por unidade
 const skyOpen = () => !!G && PANEL_OPEN && TAB==='tal';
@@ -78,25 +77,40 @@ function skySelect(id){
 }
 // quebra o nome em até duas linhas
 function talLabel(n){ const w = n.split(' '); if (w.length<2 || n.length<11) return [n]; let best = 1, bd = 99; for (let i=1;i<w.length;i++){ const d = Math.abs(w.slice(0,i).join(' ').length - w.slice(i).join(' ').length); if (d<bd){ bd = d; best = i; } } return [w.slice(0,best).join(' '), w.slice(best).join(' ')]; }
+// Linha entre dois pontos como num unifilar: trechos retos e curvas de 45 graus
+function talWire(x1,y1,x2,y2){
+  const dx = x2-x1, dy = y2-y1, ax = Math.abs(dx), ay = Math.abs(dy), m = Math.min(ax,ay), sx = Math.sign(dx), sy = Math.sign(dy);
+  const k = ay>=ax ? [x1, y1+sy*(ay-m)] : [x1+sx*m, y1+sy*m];   // na vertical anda reto primeiro; na horizontal, a diagonal vem antes
+  return `M${x1} ${y1}L${k[0].toFixed(1)} ${k[1].toFixed(1)}L${x2} ${y2}`;
+}
+const TOWER = 'M-13 26L-4-12 0-30 4-12 13 26M-15-12H15M-11-20H11M-4-12L8 8-10 17M4-12L-8 8 10 17M-15-12v5M15-12v5M-11-20v4M11-20v4';
+const OCT = r => { const c = r*0.42; return `M${-r+c} ${-r}H${r-c}L${r} ${-r+c}V${r-c}L${r-c} ${r}H${-r+c}L${-r} ${r-c}V${-r+c}z`; };
+// Fundo: papel de projeto com o Brasil e as linhas reais do SIN bem apagados
+const SKY_BG = (()=>{
+  const g = LINES.concat(HVDC).map(([a,b])=>`M${px(SE[a].lon).toFixed(1)} ${py(SE[a].lat).toFixed(1)}L${px(SE[b].lon).toFixed(1)} ${py(SE[b].lat).toFixed(1)}`).join('');
+  return `<defs><pattern id="pgrid" width="110" height="110" patternUnits="userSpaceOnUse"><path d="M0 22H110M0 44H110M0 66H110M0 88H110M22 0V110M44 0V110M66 0V110M88 0V110" class="g1"/><path d="M0 0H110M0 0V110" class="g2"/></pattern></defs>
+    <rect x="-3300" y="-3300" width="6600" height="6600" fill="url(#pgrid)"/>
+    <g class="sinbg" transform="translate(-650 -640) scale(2.15)"><path d="${STATES.map(st=>st.d).join('')}" class="br"/><path d="${g}" class="lt"/></g>`;
+})();
 function skyScene(){
-  const r = mulberry32(5); let s = '<g class="stars">';
-  for (let i=0;i<170;i++) s += `<circle cx="${((r()-0.5)*2600).toFixed(0)}" cy="${((r()-0.5)*2600).toFixed(0)}" r="${(0.7+r()*1.7).toFixed(1)}" opacity="${(0.15+r()*0.55).toFixed(2)}"/>`;
-  s += '</g>';
-  const line = (x1,y1,x2,y2,b,on,half) => `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="${on?'on':half?'half':''}" style="--c:${TCOR[b].c};--l:${TCOR[b].l}"/>`;
-  let links = '', nodes = '';
+  let off = '', on = '', towers = '', nodes = '';
+  const link = (x1,y1,x2,y2,b,live,half) => { const d = talWire(x1,y1,x2,y2), st = `style="--c:${TCOR[b].c};--l:${TCOR[b].l}"`;
+    if (live) on += `<path d="${d}" class="on" ${st}/><path d="${d}" class="flow"/>`; else off += `<path d="${d}" class="${half?'half':''}" ${st}/>`; };
   Object.values(TAL).forEach(o=>{
-    if (!o.r) links += line(0,0,o.X,o.Y,o.b,has(o.id),true);
-    else o.r.forEach(q=>{ const p = TAL[q]; links += line(p.X,p.Y,o.X,o.Y,o.b,has(o.id)&&has(q),has(o.id)||has(q)); });
-    const st = talState(o.id), R = o.ic?27:10, lab = talLabel(o.n), sel = SKY_SEL===o.id;
-    nodes += `<g class="tn ${st} ${o.ic?'big':'small'} ${sel?'sel':''}" data-t="${o.id}" transform="translate(${o.X.toFixed(1)} ${o.Y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(o.n)}: ${{own:'ativo',can:'disponível',near:'faltam pontos',lock:'bloqueado'}[st]}" style="--c:${TCOR[o.b].c};--l:${TCOR[o.b].l};--bg:${TCOR[o.b].bg}">
-      ${sel?`<circle class="ring" r="${R+9}"/>`:''}${st==='can'?`<circle class="pulse" r="${R+3}"/>`:''}<circle class="body" r="${R}"/>${o.ic?`<g class="gl" transform="translate(-16.8 -16.8) scale(1.4)">${TIC[o.ic]}</g>`:`<path class="st" d="M0-6L1.6-1.6 6 0 1.6 1.6 0 6-1.6 1.6-6 0-1.6-1.6z"/>`}
+    if (!o.r) link(0,0,o.X,o.Y,o.b,has(o.id),true);
+    else o.r.forEach(q=>{ const p = TAL[q]; link(p.X,p.Y,o.X,o.Y,o.b,has(o.id)&&has(q),has(o.id)||has(q)); });
+    const st = talState(o.id), R = o.ic?27:11, lab = talLabel(o.n), sel = SKY_SEL===o.id, sh = r => o.ic ? OCT(r) : `M${-r} ${-r}H${r}V${r}H${-r}z`;
+    nodes += `<g class="tn ${st} ${o.ic?'big':'small'} ${sel?'sel':''}" data-t="${o.id}" transform="translate(${o.X.toFixed(1)} ${o.Y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(o.n)}: ${{own:'energizado',can:'disponível',near:'faltam pontos',lock:'sem tensão'}[st]}" style="--c:${TCOR[o.b].c};--l:${TCOR[o.b].l};--bg:${TCOR[o.b].bg}">
+      ${sel?`<path class="ring" d="${sh(R+9)}"/>`:''}${st==='can'?`<path class="pulse" d="${sh(R+3)}"/>`:''}<path class="body" d="${sh(R)}"/>${o.ic?`<g class="gl" transform="translate(-16.8 -16.8) scale(1.4)">${TIC[o.ic]}</g>`:`<path class="sw" d="${st==='own'?'M0-6V6':'M-4.5 5L4.5-5'}"/>`}
       <text y="${R+15}">${lab.map((l,i)=>`<tspan x="0" dy="${i?13:0}">${esc(l)}</tspan>`).join('')}</text></g>`;
   });
-  // núcleo: um hexágono com as três cores
-  const P = a => { const q = a*Math.PI/180; return [60*Math.sin(q), -60*Math.cos(q)]; }, pt = a => P(a).map(v=>v.toFixed(1)).join(' ');
-  const core = [['d',0],['m',120],['c',240]].map(([b,a])=>{ const [x,y] = P(a), n = TREE.find(t=>t.k===b).nodes.filter(o=>has(o.id)).length;
-    return `<path d="M0 0L${pt(a-60)} ${pt(a)} ${pt(a+60)}z" fill="${TCOR[b].bg}" stroke="${TCOR[b].l}" stroke-width="1.5"/><text class="cn" x="${(x*0.62).toFixed(1)}" y="${(y*0.62+6).toFixed(1)}">${n}</text>`; }).join('');
-  return s + `<g class="links">${links}</g><g class="core">${core}</g>${nodes}`;
+  // torres de transmissão nas saídas do núcleo
+  [['d',0,-88],['m',165,110],['c',-165,110]].forEach(([b,x,y])=>{ towers += `<path d="${TOWER}" transform="translate(${x} ${y})" class="${TREE.find(t=>t.k===b).nodes.some(o=>has(o.id))?'lit':''}" style="--l:${TCOR[b].l}"/>`; });
+  // núcleo: gerador trifásico, uma fase por ramo, com a conta de talentos ligados
+  const pt = (a,r) => { const q = a*Math.PI/180; return `${(r*Math.sin(q)).toFixed(1)} ${(-r*Math.cos(q)).toFixed(1)}`; };
+  const core = [['d',0],['m',120],['c',240]].map(([b,a])=>{ const n = TREE.find(t=>t.k===b).nodes.filter(o=>has(o.id)).length, q = a*Math.PI/180;
+    return `<path d="M${pt(a-57,54)}A54 54 0 0 1 ${pt(a+57,54)}L${pt(a+53,27)}A27 27 0 0 0 ${pt(a-53,27)}z" fill="${TCOR[b].bg}" stroke="${TCOR[b].l}" stroke-width="1.5"/><text class="cn" x="${(40.5*Math.sin(q)).toFixed(1)}" y="${(-40.5*Math.cos(q)+6).toFixed(1)}">${n}</text>`; }).join('');
+  return SKY_BG + `<g class="links">${off}${on}</g><g class="towers">${towers}</g><g class="core"><circle r="60" class="rim"/>${core}<circle r="22" class="hub"/><path class="bolt" d="M3-15L-9 3h7L-4 15 9-4H2z"/></g>${nodes}`;
 }
 function talCard(){
   const o = TAL[SKY_SEL], st = talState(o.id), c = TCOR[o.b], miss = o.c-G.pts;
@@ -110,11 +124,11 @@ function talCard(){
     if (Math.abs(p.risk)>=0.05) add(metIc('risk'),'Risco de apagão',`${p.risk>0?'+':'−'}${fmt(Math.abs(p.risk),1)}%`,p.risk<0);
     live = `<div class="tlive"><small>Na sua partida, hoje</small>${rows.join('')||'<em>Ainda não muda nada: o efeito aparece conforme você joga.</em>'}</div>`;
   }
-  const need = st==='lock' ? `<p class="tneed">Ligue antes: ${o.r.map(q=>`<button data-t="${q}">${esc(TAL[q].n)}</button>`).join(' ou ')}</p>` : '';
-  const btn = st==='own' ? '<button class="btn" disabled>Talento ativo ✓</button>' : st==='lock' ? '<button class="btn" disabled>Caminho fechado</button>'
-    : G.over ? '<button class="btn" disabled>Fim de jogo</button>' : st==='near' ? `<button class="btn" disabled>${miss>1?'Faltam':'Falta'} ${miss} ${mini('gem')}</button>` : `<button class="btn yellow" id="talbuy">Ligar por ${o.c} ${mini('gem')}</button>`;
+  const need = st==='lock' ? `<p class="tneed">Energize antes: ${o.r.map(q=>`<button data-t="${q}">${esc(TAL[q].n)}</button>`).join(' ou ')}</p>` : '';
+  const btn = st==='own' ? '<button class="btn" disabled>Energizado ✓</button>' : st==='lock' ? '<button class="btn" disabled>Sem tensão: falta ligar o caminho</button>'
+    : G.over ? '<button class="btn" disabled>Fim de jogo</button>' : st==='near' ? `<button class="btn" disabled>${miss>1?'Faltam':'Falta'} ${miss} ${mini('gem')}</button>` : `<button class="btn yellow" id="talbuy">Energizar por ${o.c} ${mini('gem')}</button>`;
   return `<button class="closex" id="talx" aria-label="Fechar ficha">✕</button>
-    <div class="thead"><span class="tbadge" style="--c:${c.c};--bg:${c.bg}"><svg viewBox="0 0 24 24" aria-hidden="true">${o.ic?TIC[o.ic]:'<path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>'}</svg></span><div><b>${esc(o.n)}</b><small>${o.bn} · ${o.c} ${o.c>1?'pontos':'ponto'}</small></div></div>
+    <div class="thead"><span class="tbadge" style="--c:${c.c};--bg:${c.bg}"><svg viewBox="0 0 24 24" aria-hidden="true">${o.ic?TIC[o.ic]:'<path d="M12 2v5M12 17v5M7 7h10v10H7zM12 9.5v5"/>'}</svg></span><div><b>${esc(o.n)}</b><small>${o.bn} · ${o.c} ${o.c>1?'pontos':'ponto'}</small></div></div>
     <p class="teff">${esc(o.e)}</p><p class="tdesc">${esc(o.d)}</p>${live}${need}${btn}`;
 }
 // Desenha a tela da árvore quando a aba Talentos está aberta
@@ -123,7 +137,7 @@ function renderSky(){
   document.querySelector('.board').classList.toggle('insky', on);
   if (!on){ SKY_SEL = null; return; }
   const own = Object.keys(G.tal).length;
-  document.getElementById('skypts').innerHTML = `${IC.gem}<b>${G.pts}</b><small>${G.pts===1?'ponto':'pontos'} · ${own} de ${Object.keys(TAL).length} ativos</small>`;
+  document.getElementById('skypts').innerHTML = `${IC.gem}<b>${G.pts}</b><small>${G.pts===1?'ponto':'pontos'} · ${own} de ${Object.keys(TAL).length} ligados</small>`;
   document.getElementById('skysvg').innerHTML = skyScene();
   const f = document.getElementById('skycard'); f.hidden = !SKY_SEL;
   if (SKY_SEL){ f.innerHTML = talCard(); f.scrollTop = 0;
