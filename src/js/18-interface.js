@@ -7,7 +7,7 @@ let CSORT = 'value';
 let SHEET_FULL = false;   // celular: o painel ocupa metade do mapa ou quase toda a altura
 let REP_OPEN = true;      // relatório do semestre aberto ou recolhido
 const isMobile = () => innerWidth<=980;
-function openTab(k){ TAB = k; PANEL_OPEN = true; renderSide(); renderNav(); document.getElementById('side').scrollTop = 0; }
+function openTab(k){ COI_PEEK = false; TAB = k; PANEL_OPEN = true; renderSide(); renderNav(); document.getElementById('side').scrollTop = 0; }
 function setSheet(full){ SHEET_FULL = full; renderSide(); }
 function renderTop(){
   const sh = document.getElementById('shield'), rs = document.getElementById('res'), mt = document.getElementById('meters');
@@ -68,6 +68,7 @@ function renderNav(){
   nav.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
     const k = b.dataset.tab;
     sfx('click');
+    if (coiPeek() && k==='mkt') return peekBack();
     if (PANEL_OPEN && TAB===k && !(k==='local' && G.sel)){ PANEL_OPEN=false; renderSide(); renderNav(); return; }
     if (k==='local'){ G.sel = null; drawDyn(); }
     openTab(k);
@@ -95,7 +96,7 @@ function frame(now){
 let WAS_STOP = false;
 function syncStop(){
   const on = stopped(), gm = document.querySelector('.game');
-  gm.classList.toggle('frozen', on && MASK==='none');   // com a camada de sol ou vento ligada, as cores do mapa ficam
+  gm.classList.toggle('frozen', on && MASK==='none' && !coiPeek());   // com a camada de sol ou vento, ou só olhando o mapa, as cores ficam
   if (on === WAS_STOP) return;
   WAS_STOP = on; gm.classList.toggle('stopped', on);
   if (on) svgEl().pauseAnimations(); else svgEl().unpauseAnimations();
@@ -241,32 +242,16 @@ function assetCard(p){
     ${ups}
     <div class="upg"><div><b>Vender 49%</b><div class="xs muted">Farm-down: recebe agora e fica com 51% do fluxo.</div></div>${p.share<1?'<span class="tag on">VENDIDO</span>':`<button class="btn sm blue" data-farm="${p.id}" ${canFarm?'':'disabled'}>${isOp(p)?'+'+money(farmValue(p))+' · 1'+mini('drop'):'só operando'}</button>`}</div></div>`;
 }
-function mktTab(){
-  const r = G.report;
-  const E = env(Math.min(G.t,15)), F = semFlows(Math.min(G.t,15));
-  const rows = Object.entries(TECH).map(([k,T])=>{ const mw = G.projects.filter(p=>p.tech===k).reduce((a,p)=>a+mwOf(p),0); return mw?`<dt><span style="color:var(--c-${k})">■</span> ${T.n}</dt><dd>${fmt(mw)} MW · ${F.byTech[k]>=0?'+':''}${money(F.byTech[k])}/sem</dd>`:''; }).join('');
-  return `${duckBox()}
-  ${metersBox()}
-  ${energyBox()}
-  ${cashBox()}
-  <div class="box"><span class="ribbon green">Mercado agora</span><dl class="kv">
-    <dt>PLD ao meio-dia (NE)</dt><dd>R$ ${fmt(E.pldMid)}/MWh</dd><dt>PLD na ponta</dt><dd>R$ ${fmt(E.pldPeak)}/MWh</dd><dt>Spread das baterias</dt><dd>R$ ${fmt(E.spread)}/MWh</dd>
-    <dt>Carbono (SBCE)</dt><dd>${E.carbon?`R$ ${fmt(E.carbon)}/t`:'sem preço ainda'}</dd><dt>Margem de reserva</dt><dd>${fmt(E.RM,1)} GW</dd></dl>
-    ${rows?`<span class="ribbon" style="margin-top:8px">Seu portfólio</span><dl class="kv">${rows}</dl>`:''}</div>
-  <div class="box"><span class="ribbon purple">Notícias</span><div class="feed">${G.news.slice(0,16).map(n=>`<div>${esc(n)}</div>`).join('')}</div></div>
-  ${r?`<details class="box report" id="rep" ${REP_OPEN?'open':''}><summary>${esc(r.title)}</summary><ul>${r.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></details>`:''}
-  <p class="foot">Protótipo. Subestações reais com coordenadas aproximadas; rede e gasodutos esquemáticos. Irradiação e vento são valores típicos de cada região. CAPEX nas faixas do caderno de custos do PDE 2035; teto do LRCAP de baterias do edital Aneel 2026; térmicas com referência no LRCAP de potência de mar/2026. Curva do pato, PLD, eventos e rivais são simulação.</p>`;
-}
 function renderSide(){
   const panel = document.getElementById('panel'), side = document.getElementById('side');
   document.querySelector('.board').classList.toggle('nogame', !G);
-  renderSky();
+  renderSky(); renderCoi();
   if (!G){ panel.classList.add('closed'); side.innerHTML = ''; return; }
   panel.classList.toggle('closed', !PANEL_OPEN); panel.classList.toggle('full', SHEET_FULL);
   const sz = document.getElementById('psize'); sz.setAttribute('aria-expanded', SHEET_FULL); sz.setAttribute('aria-label', SHEET_FULL?'Reduzir painel':'Ampliar painel');
-  document.querySelector('.board').classList.toggle('pclosed', !PANEL_OPEN);
+  document.querySelector('.board').classList.toggle('pclosed', !PANEL_OPEN || COI_PEEK);
   document.getElementById('ptitle').textContent = TITLES[TAB];
-  side.innerHTML = TAB==='opp'?oppTab():TAB==='local'?localTab():TAB==='tal'?'':mktTab();   // Talentos usa a tela cheia de renderSky()
+  side.innerHTML = TAB==='opp'?oppTab():TAB==='local'?localTab():'';   // Talentos e Mercado usam tela cheia: renderSky() e renderCoi()
   bindSide();
 }
 function startModal(){
@@ -286,7 +271,7 @@ function menuModal(){
 function rulesModal(){
   return `<div class="overlay"><div class="modal"><button class="closex" id="mclose" aria-label="Fechar">✕</button><h2>Como jogar</h2><div class="box"><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:6px">
     <li><b>Tempo:</b> o relógio corre sozinho, 40 segundos por semestre. Ele para enquanto você está em <b>Talentos</b> ou <b>Mercado</b>, e no botão de pausa. Com o tempo parado, o mapa fica cinza e a música abafa.</li>
-    <li><b>Mercado:</b> teste uma carta na curva do pato antes de investir e veja o efeito no vertimento e no apagão.</li>
+    <li><b>Mercado:</b> é o seu centro de operações. Veja o que pede decisão, teste uma carta na curva do pato antes de investir e acompanhe as finanças. Em <b>Ver mapa</b> dá para passear pelas subestações sem sair de lá.</li>
     <li><b>Sol e Vento:</b> ligue a camada no mapa, toque num ponto e prospecte. Uma vez por semestre, você ganha uma carta no lugar que escolheu.</li>
     <li><b>2 ações ${mini('drop')} por semestre:</b> investir numa carta, melhorar um ativo ou vender 49% de um ativo operando.</li>
     <li><b>Cartas:</b> ${mini('coin')} é o que sai do seu caixa, com o ganho por semestre ao lado, e ${mini('crane')} é o tempo de obra. Embaixo, os mesmos ícones do topo mostram o efeito em cada medidor: ${['cut','risk','co2','fleet'].map(k=>`${metIc(k)} ${MET[k].n}`).join(', ')}. Verde ajuda, vermelho atrapalha. Toque nessa faixa para testar na curva do pato e no <b>i</b> para ver os detalhes. Elas somem no fim do semestre.</li>
@@ -346,13 +331,13 @@ function render(){
 }
 function bindSide(){
   document.querySelectorAll('[data-mw]').forEach(b=>b.onclick=()=>{ const [id,m]=b.dataset.mw.split(':').map(Number); const c=G.cards.find(x=>x.id===id); c.mw=m; renderSide(); });
-  document.querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>invest(+b.dataset.inv));
+  document.querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>{ const c = G.cards.find(x=>x.id===+b.dataset.inv); if (c && coiOpen()) COI_MSG = `${TNAME[c.tech]} de ${c.mw} MW em obra em ${SE[c.se].n}.`; invest(+b.dataset.inv); });
   document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>{ G.sel=b.dataset.goto; if (SHEET_FULL) setSheet(false); drawDyn(); zoomTo(b.dataset.goto); });
   document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{ const [id,k]=b.dataset.up.split(':'); upgrade(+id,k); });
   document.querySelectorAll('[data-farm]').forEach(b=>b.onclick=()=>farmDown(+b.dataset.farm));
   bindCharts();
   document.querySelectorAll('[data-info]').forEach(b=>b.onclick=()=>{ const id=+b.dataset.info, sc=document.getElementById('side'), tp=sc.scrollTop; CINFO.has(id)?CINFO.delete(id):CINFO.add(id); sfx('click'); renderSide(); sc.scrollTop=tp; });
-  document.querySelectorAll('.cfx[data-sim]').forEach(b=>b.onclick=()=>{ CHS.sim = +b.dataset.sim; sfx('click'); openTab('mkt'); });
+  document.querySelectorAll('.cfx[data-sim]').forEach(b=>b.onclick=()=>{ sfx('click'); coiTest(+b.dataset.sim); });
   document.querySelectorAll('[data-pmask]').forEach(b=>b.onclick=()=>{ if (SHEET_FULL) setSheet(false); setMask(b.dataset.pmask); zoomTo(null); });
   document.querySelectorAll('[data-prosp]').forEach(b=>b.onclick=()=>prospect(b.dataset.prosp, G.sel));
   const rp = document.getElementById('rep'); if (rp) rp.ontoggle = ()=>{ REP_OPEN = rp.open; };

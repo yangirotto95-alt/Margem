@@ -23,7 +23,7 @@ function semesterEnd(){
   lines.push(`Caixa gerado no semestre: ${acc>=0?'+':''}${money(acc)}.`);
   lines.push(...G.codLines); G.codLines = [];
   G.projects.forEach(p=>{ if (p.embargo) p.embargo=0; if (p.contract && isOp(p)) p.contract.yrs -= 0.5; if (p.contract && p.contract.yrs<=0) p.contract=null; });
-  G.hist.push({t:G.t, gen:F.gen, cash:G.cash, net:acc});
+  G.hist.push({t:G.t, gen:F.gen, cash:G.cash, net:acc, assets:G.projects.reduce((a,p)=>a+assetValue(p,env(G.t)),0)});
   G.semAcc = 0;
   if (G.fx>0) G.fx--; if (G.windBoost && G.t%2===1) G.windBoost=0;
   if (G.droughtLeft>0){ G.droughtLeft--; if (!G.droughtLeft) G.drought=0; }

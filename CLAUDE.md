@@ -43,7 +43,8 @@ JavaScript puro, sem framework e sem bundler. Os módulos em `src/js/` são scri
 | 20-minigame-lrcap.js | Minigame do LRCAP de baterias: barramento (margem e TUST), containers de 5 MWh, augmentation, CAPEX, equity, lance, etapas inicial e contínua, rivais |
 | 21-audio-celular.js | Desbloqueio de áudio no iOS/Android (WAV silencioso + buffer vazio) |
 | 22-arvore-talentos.js | Árvore de talentos em diagrama unifilar: tela cheia, zoom, arraste e ficha do talento |
-| 23-inicio.js | Inicialização |
+| 23-centro-operacoes.js | Aba Mercado em tela cheia: KPIs, instrumentos, decisões, barramento, finanças e mapa só para olhar |
+| 24-inicio.js | Inicialização |
 
 ## Regras do domínio (não "corrigir" sem perguntar)
 
@@ -65,6 +66,7 @@ JavaScript puro, sem framework e sem bundler. Os módulos em `src/js/` são scri
 - Carta de oportunidade com ícones e números, quase sem texto (pedido do Yan em 17/12/2026): moeda = equity, capacete = obra, e uma faixa com os mesmos quatro medidores do topo (`MET` em 15-icones.js, fonte única de ícone, cor e nome). O técnico (CAPEX, PPA, fator de capacidade, avisos) fica no botão "i".
 - Talentos em diagrama unifilar (pedido do Yan em 17/12/2026: a versão em constelação parecia horóscopo, ele quer cara de setor elétrico): papel de projeto em tela cheia, gerador trifásico no centro, subestações, disjuntores e linhas que energizam, zoom e arraste livres, toque abre a ficha. Única tela escura do jogo. Um talento abre quando um vizinho está ativo (não há mais "um de dois"); a partida começa com 4 pontos. Os efeitos são números em `f` no `TREE`, somados por `tf(chave)`: para mexer no equilíbrio, mude só lá.
 - Três coroas (o Yan não entendeu como ganhar a terceira, 17/12/2026): a regra fica em `crownList()` (13-fim.js), com `CROWN`. A tela final e o menu mostram regra, pico e semestre; a barra do medidor tem o risco do limite; perder uma coroa gera aviso na hora.
+- Mercado é um Centro de Operações em tela cheia (pedido do Yan em 17/12/2026): sala de controle (COI) com BI financeiro, para o jogador se sentir o CEO. A lista "Na sua mesa agora" (`coiDecisions`) diz o que decidir e leva até lá. No celular são três telas (Visão geral, Operação, Finanças); no computador, tudo numa parede só. "Ver mapa" é só consulta: não investe nem prospecta.
 - Cartas aparecem em painel para o jogador pensar (nada de "bolhas" de dinheiro para clicar).
 - Feedback do Yan: técnico demais fica chato. Manter lúdico, com a engenharia no minigame.
 - Recorde pessoal em localStorage, sem ranking online.

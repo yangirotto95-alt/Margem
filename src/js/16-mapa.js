@@ -80,7 +80,7 @@ function initMap(){
   const ro = new ResizeObserver(()=>{ if (AT_HOME) setVB(homeVB()); else { clearTimeout(redrawT); redrawT = setTimeout(drawDyn,110); } });
   ro.observe(svg); ro.observe(document.getElementById('meters'));
 }
-function onSE(id){ if (!G || G.over) return; G.sel = id; openTab('local'); drawDyn(); if (VB.w>220) zoomTo(id); }
+function onSE(id){ if (!G || G.over) return; G.sel = id; if (coiPeek()){ sfx('click'); renderPeek(); } else openTab('local'); drawDyn(); if (VB.w>220) zoomTo(id); }
 const SLOTS = [[13,-3],[-13,-3],[0,10],[14,10],[-14,10],[0,-15],[26,3],[-26,3],[13,22],[-13,22]];
 function drawDyn(){
   const g = document.getElementById('dyn'), heat = document.getElementById('heat'), rg = document.getElementById('reg'); if (!g) return;

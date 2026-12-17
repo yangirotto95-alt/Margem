@@ -48,7 +48,7 @@ function duckSVG(M, M0, refName){
   s += TX(X(iR+1.5)-6, Y(Hs[iR+2].net)+4, 'rampa ↗', {a:'end', fill:'#ffcf3f', fs:13, stroke:1});
   const defs = `<defs><pattern id="dkHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="rgba(239,74,60,.35)"/><line x1="0" y1="0" x2="0" y2="6" stroke="#ef4a3c" stroke-width="3"/></pattern>
     <pattern id="dkCharge" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="6" height="6" fill="rgba(102,224,90,.35)"/><line x1="0" y1="0" x2="0" y2="6" stroke="#66e05a" stroke-width="2.4"/></pattern></defs>`;
-  CHD.duck = {x:Hs.map((o,i)=>X(i)), y0:mt, y1:H-mb, rows:Hs.map((o,i)=>({h:`${String(i).padStart(2,'0')}h`, v:[
+  CHD.duck = {M, x:Hs.map((o,i)=>X(i)), y0:mt, y1:H-mb, rows:Hs.map((o,i)=>({h:`${String(i).padStart(2,'0')}h`, v:[
     ['Carga', o.L, '#fff'], ['Carga líquida', o.net, '#ff9f1a'], ['Vertido', o.cut, '#ef4a3c'],
     ['Eólica', o.W, 'var(--c-wind)'], ['Solar', o.S, 'var(--c-solar)'], ['Baterias', o.dis>0.01?o.dis:o.ch>0.05?-o.ch:0, 'var(--c-bessline)'],
     ['Hidro mín.', o.B, '#8c9bb0'], ...(M0?[['Líquida '+refName, M0.H[i].net, '#cfe0f3']]:[])]}))};
@@ -147,7 +147,7 @@ function energyBox(){
 function cashBox(){
   const hs = G.hist||[];
   if (!hs.length) return '';
-  const vals = hs.map(h=>({h:semName(h.t), parts:[['Caixa do semestre', h.net, h.net>=0?'#6fd23c':'#ef4a3c']], extra:[['Caixa acumulado', h.cash, '#cfe0f3', '']]}));
+  const vals = hs.map(h=>({h:semName(h.t), parts:[['No semestre', h.net, h.net>=0?'#6fd23c':'#ef4a3c']], extra:[['Acumulado', h.cash, '#cfe0f3', '']]}));
   return `<div class="box dark chart"><span class="ribbon green">Caixa por semestre</span>
     <p class="chsub">Quanto a carteira gerou (ou queimou) em cada semestre, em R$ mi.</p>
     ${barsSVG('cash', vals, {min:10, unit:'', tick:v=>fmt(v), label:'Caixa gerado a cada semestre'})}</div>`;
@@ -165,6 +165,7 @@ function bindCharts(){
     const show = i=>{
       xh.setAttribute('x1', D.x[i]); xh.setAttribute('x2', D.x[i]); xh.setAttribute('y1', D.y0); xh.setAttribute('y2', D.y1); xh.setAttribute('visibility','visible');
       const r = D.rows[i];
+      if (id==='duck'){ mimicDraw(i); const mr = document.getElementById('mimicr'); if (mr) mr.value = i; }
       out.innerHTML = `<b>${esc(r.h)}<small>toque no gráfico para mudar</small></b>` + r.v.map(([n,v,col,u])=>`<div><i style="background:${col}"></i><span>${esc(n)}</span><strong>${u===''?money(v):fmt(v, Math.abs(v)<1&&u===' TWh'?2:Math.abs(v)<10?1:0)+(u===undefined?' GW':u)}</strong></div>`).join('');
     };
     const pick = e=>{
@@ -173,6 +174,7 @@ function bindCharts(){
       let i = 0; D.x.forEach((x,j)=>{ if (Math.abs(x-p.x) < Math.abs(D.x[i]-p.x)) i=j; });
       CHI[id] = id==='duck' || i<D.x.length-1 ? i : undefined; show(i);   // no último semestre, acompanha os próximos
     };
+    D.show = show;
     show(Math.min(CHI[id] ?? D.x.length-1, D.x.length-1));
     svg.onpointerdown = pick;
     svg.onpointermove = e=>{ if (e.pointerType==='mouse' || e.buttons) pick(e); };
