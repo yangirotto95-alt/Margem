@@ -1,5 +1,19 @@
 // Condições de vitória e derrota, pontuação
 // ===================== Fim =====================
+// As três coroas: fonte única da regra, usada na tela final, no menu, nos medidores e nos avisos.
+// Vertido e Apagão são conferidos no fechamento de cada semestre (medidor de 0 a 100; Vertido 100 = 22%)
+const CROWN = {cut:70, risk:80};
+function crownList(){
+  const mh = G.mh||[], goal = LV[LVL].goal, mw = fleetMW();
+  const worst = k => mh.reduce((a,m)=>!a||m[k]>a[k]?m:a, null), when = m => m.t>=16 ? 'dez 2034' : semName(m.t);
+  const c = worst('curt'), r = worst('risk'), cv = CROWN.cut*0.22;
+  return [
+    {k:'fleet', n:'Meta de GW', rule:`Terminar dez/2034 com ${fmt(goal/1000,1)} GW ou mais em operação`, ok:G.over ? G.over.win : mw>=goal, lost:!!G.over && !G.over.win, now:`${fmt(mw/1000,2)} GW`, at:'em operação'},
+    {k:'cut', n:'Pato sob controle', rule:`Vertido abaixo de ${fmt(cv,1)}% em todos os semestres`, ok:!c || c.curt<CROWN.cut, lost:!!c && c.curt>=CROWN.cut, now:c ? `${fmt(c.share*100,1)}%` : '0%', at:c ? `pico ${when(c)}` : ''},
+    {k:'risk', n:'Sistema seguro', rule:`Apagão abaixo de ${CROWN.risk}% em todos os semestres`, ok:!r || r.risk<CROWN.risk, lost:!!r && r.risk>=CROWN.risk, now:r ? `${fmt(Math.floor(r.risk))}%` : '0%', at:r ? `pico ${when(r)}` : ''}
+  ];
+}
+const crownRows = () => `<div class="crl">${crownList().map(c=>{ const st = c.lost?'no':c.ok?'ok':'wait'; return `<div class="${st}"><span class="cr">${IC.crown}</span><div><b>${c.n}</b><small>${c.rule}</small></div><em>${metIc(c.k)}<span>${c.now}<small>${c.at}</small></span><i>${{no:'✕',ok:'✓',wait:'…'}[st]}</i></em></div>`; }).join('')}</div>`;
 function endGame(why){
   const L = LV[LVL], E = env(Math.min(G.t,15)), mw = fleetMW();
   const assets = G.projects.reduce((a,p)=>a+assetValue(p,E),0);
@@ -15,7 +29,7 @@ function endGame(why){
   if (G.lrWins>=2) badges.push(`${G.lrWins} LRCAPs vencidos`);
   if (emissions()<0.3 && mw>0) badges.push('Portfólio limpo');
   if (G.projects.some(p=>p.hb||p.hs)) badges.push('Hibridizou');
-  if (Math.max(...(G.mh||[{curt:0}]).map(m=>m.curt))<70) badges.push('Pato sob controle');
+  if (Math.max(...(G.mh||[{curt:0}]).map(m=>m.curt))<CROWN.cut) badges.push('Pato sob controle');
   const T = {cut:'Moratória das renováveis', apagao:'Apagão na ponta', default:'Default', time: win?'Missão cumprida':'Meta não atingida'};
   const D = {
     cut:'O vertimento no Nordeste passou de 22% da energia renovável. O governo suspende novas outorgas e o setor para.',

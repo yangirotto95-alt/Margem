@@ -25,17 +25,18 @@ function renderTop(){
   const mw = fleetMW(), bmw = buildMW();
   const bar = (ic,bg,pct,col,label,val,sub,extra='') => `<div class="mtr"><div class="top"><span class="ic" style="background:${bg}">${ic}</span><b>${label}</b><em>${val}</em></div><div class="bar">${extra}<i style="width:${clamp(pct,0,100)}%;background:${col}"></i></div><div class="sub">${sub}</div></div>`;
   mt.innerHTML =
-    bar(MET.cut.ic,MET.cut.bg,M.curt,'linear-gradient(#ff8a6b,#e0402a)',MET.cut.n,`${fmt(M.share*100,1)}%`,'moratória em 22%') +
+    bar(MET.cut.ic,MET.cut.bg,M.curt,'linear-gradient(#ff8a6b,#e0402a)',MET.cut.n,`${fmt(M.share*100,1)}%`,'moratória em 22%',crownTick('cut')) +
     riskBar(bar, M) +
     bar(MET.co2.ic,MET.co2.bg,em/1.5*100,'linear-gradient(#b6c2cf,#6d7c8d)',MET.co2.n,`${fmt(em,2)} Mt`,em>1.5?'alerta ESG!':'limite 1,5 Mt/ano') +
     bar(MET.fleet.ic,MET.fleet.bg,mw/L.goal*100,'linear-gradient(#8be25a,#43a51e)',MET.fleet.n,`${fmt(mw/1000,2)}<small>/${fmt(L.goal/1000,1)} GW</small>`,bmw?`+${fmt(bmw)} MW em obra`:'em operação',`<s style="width:${clamp((mw+bmw)/L.goal*100,0,100)}%"></s>`);
 }
+const crownTick = k => `<u style="left:${CROWN[k]}%" title="Limite da coroa"></u>`;   // limite da coroa na barra do medidor
 // Medidor de apagão com a projeção para o fim do semestre (faixa clara) e alerta quando passa de 100%
 function riskBar(bar, M){
   const r1 = G.t<15 ? riskAhead(1) : null, hot = r1 && r1.risk>=100, warm = r1 && r1.risk>=85;
   const mon = G.t%2 ? 'dez' : 'jun';
   const sub = r1 ? `${hot?'⚠ ':''}em ${mon} vai a ${fmt(r1.risk)}%` : `reserva ${M.RM>=0?'+':''}${fmt(M.RM,1)} GW`;
-  const h = bar(MET.risk.ic,MET.risk.bg,M.risk,'linear-gradient(#ffd23f,#ff7a1a)',MET.risk.n,`${fmt(M.risk)}%${r1?`<small class="to" title="previsão para o fim do semestre"> → ${fmt(r1.risk)}%</small>`:''}`,sub, r1?`<s class="proj" style="width:${clamp(r1.risk,0,100)}%"></s>`:'');
+  const h = bar(MET.risk.ic,MET.risk.bg,M.risk,'linear-gradient(#ffd23f,#ff7a1a)',MET.risk.n,`${fmt(M.risk)}%${r1?`<small class="to" title="previsão para o fim do semestre"> → ${fmt(r1.risk)}%</small>`:''}`,sub, r1?`<s class="proj" style="width:${clamp(r1.risk,0,100)}%"></s>${crownTick('risk')}`:crownTick('risk'));
   return hot ? h.replace('<div class="mtr">','<div class="mtr hot">') : warm ? h.replace('<div class="mtr">','<div class="mtr warm">') : h;
 }
 // Caixa de alerta do ONS na aba Investir
@@ -278,7 +279,8 @@ function startModal(){
     <div class="row" style="justify-content:center"><button class="btn yellow" id="start" style="font-size:19px;padding:10px 34px">JOGAR</button></div></div></div>`;
 }
 function menuModal(){
-  return `<div class="overlay"><div class="modal" style="width:min(290px,100%)"><button class="closex" id="mclose" aria-label="Fechar">✕</button><h2>Menu</h2>
+  return `<div class="overlay"><div class="modal" style="width:min(400px,100%)"><button class="closex" id="mclose" aria-label="Fechar">✕</button><h2>Menu</h2>
+    ${crownRows()}
     <div class="menu"><button class="btn ${AU.music?'green':'gray'}" id="mmus">Música: ${AU.music?'ligada':'desligada'}</button><button class="btn ${AU.sfx?'green':'gray'}" id="msfx">Efeitos: ${AU.sfx?'ligados':'desligados'}</button><button class="btn blue" id="mrules">Como jogar</button><button class="btn yellow" id="mnew">Nova partida</button><button class="btn red" id="mquit">Sair para o início</button></div></div></div>`;
 }
 function rulesModal(){
@@ -290,6 +292,7 @@ function rulesModal(){
     <li><b>Cartas:</b> ${mini('coin')} é o que sai do seu caixa, com o ganho por semestre ao lado, e ${mini('crane')} é o tempo de obra. Embaixo, os mesmos ícones do topo mostram o efeito em cada medidor: ${['cut','risk','co2','fleet'].map(k=>`${metIc(k)} ${MET[k].n}`).join(', ')}. Verde ajuda, vermelho atrapalha. Toque nessa faixa para testar na curva do pato e no <b>i</b> para ver os detalhes. Elas somem no fim do semestre.</li>
     <li><b>Talentos ${mini('gem')}:</b> energize a rede a partir do gerador no centro. Um talento abre quando um vizinho dele já está ligado. Os pontos não dão para tudo, então escolha um caminho. Arraste e dê zoom para explorar, toque para ver a ficha.</li>
     <li><b>LRCAP em dezembro:</b> baterias nos anos ímpares, térmicas nos pares. Contrato de 15 anos com receita fixa.</li>
+    <li><b>Três coroas:</b> ${crownList().map(c=>`${c.n} (${c.rule.charAt(0).toLowerCase()+c.rule.slice(1)})`).join('; ')}. O risco branco na barra do medidor marca o limite, e o menu mostra como você está.</li>
     <li><b>Perde</b> se o risco de apagão ou o vertimento chegarem a 100%, ou se o caixa passar de −R$ 300 mi.</li>
     <li><b>Mapa:</b> role ou pince para dar zoom, arraste para mover, toque numa subestação para ver o local.</li></ul></div></div></div>`;
 }
@@ -312,14 +315,12 @@ function modalView(){
       <div class="row" style="justify-content:center;margin-top:12px"><button class="btn yellow" id="lrok" ${mw?'':'disabled'}>Registrar lance</button>${G.lrBid?'<button class="btn red" id="lrclear">Retirar</button>':''}</div></div></div>`;
   }
   if (M.type==='end'){
-    const O = G.over, mh = G.mh||[];
-    const c2 = Math.max(...mh.map(m=>m.curt)) < 70, c3 = Math.max(...mh.map(m=>m.risk)) < 80;
-    const crowns = [O.win, c2, c3];
+    const O = G.over, crowns = crownList().map(c=>c.ok);
     const share = `Margem · ${L.n}: ${O.win?'missão cumprida':'missão falhou'} com ${crowns.filter(Boolean).length} coroa${crowns.filter(Boolean).length===1?'':'s'}, ${fmt(O.mw/1000,2)} GW de solar, eólica, baterias e térmicas e ${money(O.sc)} de patrimônio. Quem domestica melhor a curva do pato?`;
     return `<div class="overlay"><div class="modal">
       <h2 class="endh ${O.win?'ok':'no'}">${O.win?'VITÓRIA!':'DERROTA'}</h2>
       <div class="crowns">${crowns.map(c=>`<span class="${c?'':'off'}">${IC.crown.replace('<svg','<svg class="'+(c?'':'off')+'"')}</span>`).join('')}</div>
-      <p class="xs muted" style="text-align:center;margin:0 auto 8px">Meta de GW · Pato sob controle · Sistema seguro</p>
+      ${crownRows()}
       <div class="box" style="text-align:center"><h3>${esc(O.t)}</h3><p class="small" style="margin:4px auto 6px">${esc(O.d)}</p><div class="bignum">${money(O.sc)}</div>
       <p class="xs muted" style="margin:4px auto 0">Caixa ${money(G.cash)} + ativos ${money(O.assets)}${esgAlert()?' − 10% ESG':''}${tf('score')?` × ${fmt(1+tf('score'),2)} IPO`:''} × ${fmt(L.mult,1)} da dificuldade${O.win?'':' × 0,5 (missão não cumprida)'}. ${O.isRec?'<b class="pos">Novo recorde!</b>':O.prev!==undefined?`Recorde: ${money(O.prev)}.`:''}</p></div>
       ${O.cause?`<div class="box cause"><span class="ribbon red">${esc(O.cause.title)}</span>

@@ -64,6 +64,7 @@ JavaScript puro, sem framework e sem bundler. Os módulos em `src/js/` são scri
 - Apagão e vertimento nunca podem surpreender: o medidor mostra a previsão do fim do semestre e a derrota explica a causa parcela por parcela.
 - Carta de oportunidade com ícones e números, quase sem texto (pedido do Yan em 17/12/2026): moeda = equity, capacete = obra, e uma faixa com os mesmos quatro medidores do topo (`MET` em 15-icones.js, fonte única de ícone, cor e nome). O técnico (CAPEX, PPA, fator de capacidade, avisos) fica no botão "i".
 - Talentos em diagrama unifilar (pedido do Yan em 17/12/2026: a versão em constelação parecia horóscopo, ele quer cara de setor elétrico): papel de projeto em tela cheia, gerador trifásico no centro, subestações, disjuntores e linhas que energizam, zoom e arraste livres, toque abre a ficha. Única tela escura do jogo. Um talento abre quando um vizinho está ativo (não há mais "um de dois"); a partida começa com 4 pontos. Os efeitos são números em `f` no `TREE`, somados por `tf(chave)`: para mexer no equilíbrio, mude só lá.
+- Três coroas (o Yan não entendeu como ganhar a terceira, 17/12/2026): a regra fica em `crownList()` (13-fim.js), com `CROWN`. A tela final e o menu mostram regra, pico e semestre; a barra do medidor tem o risco do limite; perder uma coroa gera aviso na hora.
 - Cartas aparecem em painel para o jogador pensar (nada de "bolhas" de dinheiro para clicar).
 - Feedback do Yan: técnico demais fica chato. Manter lúdico, com a engenharia no minigame.
 - Recorde pessoal em localStorage, sem ranking online.

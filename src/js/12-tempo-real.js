@@ -42,20 +42,25 @@ function semesterEnd(){
   G.actions = 2 + tf('act'); G.pts++;
   dealCards();
   if (G.t<15){ const r1 = riskAhead(1); if (r1.risk>=100) lines.unshift(`⚠ Apagão previsto para o fim deste semestre (reserva ${fmt(r1.RM,1)} GW). Veja o alerta na aba Investir.`); }
+  if (G.crownMsg){ lines.unshift(G.crownMsg); }
   G.report = {title:`Relatório do ${semName(G.t-1)}`, lines};
   G.prosp = 0;
   G.flow = null;
   render();
-  toast(`${acc>=0?'+':''}${money(acc)}`, `${semName(G.t)} · novas cartas`);
+  if (G.crownMsg) toast('Coroa perdida', G.crownMsg.replace(/^Coroa (.*) perdida: /,'$1: '));
+  else toast(`${acc>=0?'+':''}${money(acc)}`, `${semName(G.t)} · novas cartas`);
+  G.crownMsg = null;
 }
 function advance(){ if (G && !G.over && !G.modal) progress(1 - G.frac); }
 // O relógio corre sempre, menos com Talentos ou Mercado abertos: são as abas de ler e pensar
 const held = () => !!G && !G.over && PANEL_OPEN && (TAB==='tal' || TAB==='mkt');
 const stopped = () => held() || (!!G && !G.over && !G.speed);   // parado por uma aba ou pelo botão de pausa
 function recordMeters(){
+  const had = crownList();
   G.meters = {curt:curtMeter(G.t), risk:riskMeter(G.t), RM:reserve(G.t), share:curtYear(G.t)};
   const y0 = G.t - G.t%2, M = neModel(y0,0);
   (G.mh=G.mh||[]).push({t:G.t, ...G.meters, mw:fleetMW(), P:reserveParts(G.t), ne:{scap:M.scap, wcap:M.wcap, exp:M.exp, bP:M.bP}});
+  crownList().forEach((c,i)=>{ if (c.lost && !had[i].lost){ G.crownMsg = `Coroa ${c.n} perdida: ${c.k==='cut'?'Vertido':'Apagão'} chegou a ${c.now}.`; pushNews(`${semName(Math.min(G.t,15))}: ${G.crownMsg}`); } });
 }
 function pushNews(t){ G.news.unshift(t); G.news = G.news.slice(0,40); }
 
