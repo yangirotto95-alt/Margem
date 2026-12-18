@@ -57,7 +57,8 @@ JavaScript puro, sem framework e sem bundler. Os módulos em `src/js/` são scri
 
 ## Decisões de design já tomadas
 
-- Estilo de jogo mobile tipo Clash Royale: painéis fixos, barra de recursos no topo, navegação inferior. Fontes Lilita One + Nunito. Visual único claro, sem tema escuro, por escolha.
+- Estilo de jogo mobile tipo Clash Royale: painéis fixos, barra de recursos no topo, navegação inferior. Fontes Zilla Slab + Source Sans 3. Visual único claro, sem tema escuro, por escolha.
+- Mapa de tabuleiro, estilo War (pedido do Yan em 18/12/2026: tirar a cara de cartoon): cores por região em `REGCOL` (16-mapa.js), divisas escuras, mar sóbrio quadriculado, letras Zilla Slab e Source Sans 3. As miniaturas das usinas e os menus brancos ficam, por escolha dele.
 - Visual leve (pedido do Yan em dez/2026: o anterior estava grosseiro e escondia a tela): superfícies brancas, contorno fino, sombra suave, sem contorno preto no texto. No celular o painel divide a tela com o mapa, que sempre mostra o Brasil inteiro; a seta ou o arraste do cabeçalho amplia o painel. Ao criar telas novas, manter esse padrão compacto.
 - O relógio corre sozinho (40 s por semestre em 1×) e para só com as abas Talentos ou Mercado abertas, na pausa e no minigame do LRCAP (`held()` em 12-tempo-real.js). Escolha do Yan em 15/12/2026; substituiu a fase de planejamento com botão COMEÇAR.
 - Tempo parado precisa ser visto e ouvido (pedido do Yan em 15/12/2026): mapa cinza com animações congeladas, selo "Tempo parado", som ao parar e ao voltar, música abafada sem bateria (`syncStop()` em 18-interface.js, `stopped()` em 12-tempo-real.js).

@@ -32,18 +32,24 @@ function zoomTo(se, keep){
   animVB(clampVB({x:px(s.lon)-w/2, y:py(s.lat)-h*(mobile?0.45:0.5), w, h}));
 }
 function toSvg(e){ const pt = svgEl().createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svgEl().getScreenCTM().inverse()); }
+// Cores de tabuleiro por região (estilo War)
+const REGUF = {N:'AC AM AP PA RO RR TO', NE:'AL BA CE MA PB PE PI RN SE', CO:'DF GO MS MT', SE:'ES MG RJ SP', S:'PR RS SC'};
+const REGCOL = {N:'#7d9358', NE:'#c79e45', CO:'#b97a45', SE:'#a5554a', S:'#5a7894'};
+const regOf = uf => Object.keys(REGUF).find(k=>REGUF[k].split(' ').includes(uf));
 function initMap(){
   const svg = svgEl();
   const out = BR.map(([lo,la])=>`${px(lo).toFixed(1)},${py(la).toFixed(1)}`).join(' ');
   let h = `<defs>
-    <pattern id="waves" width="40" height="22" patternUnits="userSpaceOnUse"><path d="M0 11q10-7 20 0t20 0" fill="none" stroke="#ffffff" stroke-opacity=".16" stroke-width="2"/></pattern>
+    <pattern id="tgrid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#2a2116" stroke-opacity=".10" stroke-width="1"/></pattern>
     <pattern id="grass" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#86cf5a"/><circle cx="4" cy="5" r="1.1" fill="#9ade6c"/><circle cx="12" cy="12" r="1.1" fill="#78c24d"/></pattern>
     <radialGradient id="gHeat"><stop offset="0" stop-color="#ff3b2a" stop-opacity=".7"/><stop offset=".6" stop-color="#ff6a2a" stop-opacity=".3"/><stop offset="1" stop-color="#ff6a2a" stop-opacity="0"/></radialGradient></defs>`;
-  h += `<rect x="-600" y="-600" width="1800" height="1800" fill="url(#waves)"/>`;
+  h += `<rect x="-600" y="-600" width="1800" height="1800" fill="#9fb6b3"/><rect x="-600" y="-600" width="1800" height="1800" fill="url(#tgrid)"/>`;
   const land = STATES.map(st=>st.d).join('');
   h += `<clipPath id="brclip"><path d="${land}"/></clipPath>`;
-  h += `<path d="${land}" fill="#2a5b23" transform="translate(0 7)"/>`;
-  h += `<path d="${land}" fill="url(#grass)" stroke="#2f6d2a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+  h += `<path d="${land}" fill="#3b3226" opacity=".55" transform="translate(0 6)"/>`;
+  // tabuleiro: cada região com a sua cor, estados com divisa fina e o contorno do país grosso
+  h += STATES.map(st=>`<path d="${st.d}" fill="${REGCOL[regOf(st.s)]}" stroke="#2a2116" stroke-opacity=".55" stroke-width=".9" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join('');
+  h += `<path d="${land}" fill="none" stroke="#2a2116" stroke-width="2.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
   h += `<g id="mask"></g>`;
   h += `<g id="ufs" style="display:none">${STATES.map((st,i)=>`<path d="${st.d}" fill="${i%2?'rgba(255,255,255,.10)':'rgba(11,31,58,.08)'}" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="5 3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join('')}<g id="uflab"></g></g>`;
   h += `<g id="reg"></g><g id="heat"></g>`;
@@ -86,8 +92,8 @@ function drawDyn(){
   const g = document.getElementById('dyn'), heat = document.getElementById('heat'), rg = document.getElementById('reg'); if (!g) return;
   const ctm = svgEl().getScreenCTM(), sc = ctm && ctm.a ? ctm.a : 1.08;
   const u = 30*Math.pow(sc/1.08,0.72)/(14*sc), tiny = clamp(0.4+0.6*sc,0.62,1), mr = 5*tiny/sc;   // em tela pequena os marcadores encolhem para não encobrir o mapa
-  const ul = document.getElementById('uflab'); if (ul) ul.innerHTML = SHOW_UF ? STATES.map(st=>`<text x="${st.c[0]}" y="${st.c[1]}" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-family="Lilita One,sans-serif" font-size="${(VB.w>300?15:13)/sc}" paint-order="stroke" stroke="#0b1f3a" stroke-width="${3/sc}" stroke-linejoin="round" opacity=".92">${st.s}</text>`).join('') : '';
-  rg.innerHTML = VB.w>300 && !SHOW_UF ? REG.map(([n,lo,la])=>`<text x="${px(lo)}" y="${py(la)}" text-anchor="middle" fill="#ffffff" fill-opacity=".55" font-family="Lilita One,sans-serif" font-size="${18*tiny/sc}" letter-spacing=".12em" stroke="#2f6d2a" stroke-opacity=".5" stroke-width="${2/sc}" paint-order="stroke">${n}</text>`).join('') : '';
+  const ul = document.getElementById('uflab'); if (ul) ul.innerHTML = SHOW_UF ? STATES.map(st=>`<text x="${st.c[0]}" y="${st.c[1]}" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-family="Zilla Slab,sans-serif" font-size="${(VB.w>300?15:13)/sc}" paint-order="stroke" stroke="#0b1f3a" stroke-width="${3/sc}" stroke-linejoin="round" opacity=".92">${st.s}</text>`).join('') : '';
+  rg.innerHTML = VB.w>300 && !SHOW_UF ? REG.map(([n,lo,la])=>`<text x="${px(lo)}" y="${py(la)}" text-anchor="middle" fill="#2a2116" fill-opacity=".5" font-family="Zilla Slab,serif" font-weight="700" font-size="${18*tiny/sc}" letter-spacing=".3em">${n}</text>`).join('') : '';
   const E = G && !G.over ? env(G.t) : (G ? env(Math.min(G.t,15)) : null);
   heat.innerHTML = SUBS.filter(s=>s.f>=0.3).map(sb=>{
     const lvl = E ? clamp(E.share*sb.f/0.22,0,1) : 0.3;
@@ -112,8 +118,8 @@ function drawDyn(){
     h += `<rect x="${x-mr}" y="${y-mr}" width="${mr*2}" height="${mr*2}" rx="${mr*0.3}" transform="rotate(45 ${x} ${y})" fill="${col}" stroke="#0b1f3a" stroke-width="${mr*0.45}"/>`;
     if (s.gas) h += `<circle cx="${x+mr*1.6}" cy="${y-mr*1.6}" r="${mr*0.65}" fill="#ff8a2a" stroke="#0b1f3a" stroke-width="${mr*0.3}"/>`;
     if (top) h += `<text x="${x}" y="${y+mr*0.62}" text-anchor="middle" font-size="${mr*1.9}" fill="#d98a00">★</text>`;
-    if (top && !put.some(q=>Math.abs(q[0]-x)<24/sc && Math.abs(q[1]-y)<20/sc)) { put.push([x,y]); h += `<text x="${x}" y="${y-mr*1.9}" text-anchor="middle" fill="#fff" font-family="Lilita One,sans-serif" font-size="${11.5/sc}" paint-order="stroke" stroke="#0b1f3a" stroke-width="${3/sc}" stroke-linejoin="round">${fmt(s[rkey],1)}</text>`; }
-    if (showLabels || sel || (mine && VB.w<=420)) h += `<text x="${x}" y="${y+mr*3.8}" text-anchor="middle" fill="#fff" font-family="Nunito,sans-serif" font-weight="900" font-size="${fs}" paint-order="stroke" stroke="#0b1f3a" stroke-width="${fs*0.32}" stroke-linejoin="round">${esc(s.n)}${showLabels?` · ${free} MW`:''}</text>`;
+    if (top && !put.some(q=>Math.abs(q[0]-x)<24/sc && Math.abs(q[1]-y)<20/sc)) { put.push([x,y]); h += `<text x="${x}" y="${y-mr*1.9}" text-anchor="middle" fill="#fff" font-family="Zilla Slab,sans-serif" font-size="${11.5/sc}" paint-order="stroke" stroke="#0b1f3a" stroke-width="${3/sc}" stroke-linejoin="round">${fmt(s[rkey],1)}</text>`; }
+    if (showLabels || sel || (mine && VB.w<=420)) h += `<text x="${x}" y="${y+mr*3.8}" text-anchor="middle" fill="#fff" font-family="Source Sans 3,sans-serif" font-weight="900" font-size="${fs}" paint-order="stroke" stroke="#0b1f3a" stroke-width="${fs*0.32}" stroke-linejoin="round">${esc(s.n)}${showLabels?` · ${free} MW`:''}</text>`;
     h += `</g>`;
   });
   if (G){

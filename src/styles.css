@@ -4,7 +4,7 @@
 /* Layout: tela de jogo fixa estilo mobile. Barra de recursos no topo, medidores sobre o mapa, painel lateral (ou folha no celular) e navegação inferior com botão central de avançar.
    Visual único e claro, por escolha: superfícies brancas, contorno fino, sombra suave. Texto escuro sobre amarelo; branco só sobre cores fortes. */
 :root{
-  --sea1:#62b4ee; --sea2:#3a8bd6; --land:#86cf5a; --land2:#6cb944; --land-edge:#2f6d2a; --land-shadow:#2a5b23;
+  --sea1:#a9bfbb; --sea2:#86a19f; --land:#86cf5a; --land2:#6cb944; --land-edge:#2f6d2a; --land-shadow:#2a5b23;
   --navy:#143055; --navy2:#1f4678; --ink:#0b1f3a;
   --surf:#ffffff; --panel:#eaf2fb; --line:#d2e0ef; --line2:#b4cbe2;
   --text:#22405f; --muted:#56708d;
@@ -12,8 +12,8 @@
   --g-gold:linear-gradient(#ffdc6b,#fbbd2c); --g-green:linear-gradient(#4da82c,#37871a); --g-blue:linear-gradient(#3d8fe0,#2873c2); --g-red:linear-gradient(#e8604f,#cb3a2a); --g-purple:linear-gradient(#9a5cf0,#7a3bd6);
   --c-solar:#ffc933; --c-wind:#3fc6ff; --c-bess:#a35bff; --c-gas:#ff6b3d; --c-base:#8c9bb0; --c-bessline:#66e05a;
   --sh1:0 1px 2px rgba(16,42,78,.10),0 2px 6px rgba(16,42,78,.06); --sh2:0 2px 10px rgba(16,42,78,.18); --sh3:0 12px 40px rgba(6,18,38,.35);
-  --f-disp:"Lilita One","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;
-  --f-body:"Nunito","Segoe UI",system-ui,-apple-system,sans-serif;
+  --f-disp:"Zilla Slab",Georgia,serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,-apple-system,sans-serif;
   --sl:max(12px,env(safe-area-inset-left,0px)); --sr:max(12px,env(safe-area-inset-right,0px));
   color-scheme:light;
 }
@@ -184,7 +184,7 @@ p{margin:0 0 8px;max-width:65ch}
 .secthead b{font-family:var(--f-disp);font-weight:400;font-size:15px;color:var(--navy)}
 .secthead span{font-size:12px;color:var(--muted)} .secthead b span{font-size:inherit;color:#bf3022}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:38px;border:0;border-radius:12px;padding:7px 16px;font-family:var(--f-disp);font-weight:400;font-size:15px;letter-spacing:.01em;color:#fff;cursor:pointer;background:var(--g-green);box-shadow:0 2px 0 rgba(11,31,58,.22);transition:transform .05s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:38px;border:0;border-radius:8px;padding:7px 16px;font-family:var(--f-disp);font-weight:400;font-size:15px;letter-spacing:.01em;color:#fff;cursor:pointer;background:var(--g-green);box-shadow:0 2px 0 rgba(11,31,58,.22);transition:transform .05s}
 .btn:active,.act:active,.adv:active{transform:translateY(1px)}
 .btn.yellow{background:var(--g-gold);color:var(--on-gold)} .btn.blue{background:var(--g-blue)} .btn.red{background:var(--g-red)} .btn.gray{background:#dfe9f4;color:var(--navy)}
 .btn.sm{font-size:13.5px;min-height:34px;padding:5px 12px;border-radius:10px}

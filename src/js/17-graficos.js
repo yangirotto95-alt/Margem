@@ -5,7 +5,7 @@
 let CHS = {sem:null, sim:'now'};         // curva do pato: estação e o que está sendo testado ('now', 'none' ou o id de uma carta)
 const CHI = {duck:18};                    // ponto lido em cada gráfico (hora ou semestre)
 const CHD = {};                           // dados de cada gráfico para o leitor
-const CF = 'font-family="Nunito,sans-serif" font-weight="800"';
+const CF = 'font-family="Source Sans 3,sans-serif" font-weight="800"';
 const TX = (x,y,t,o={}) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" ${CF} font-size="${o.fs||12}" fill="${o.fill||'#9fb8d4'}" text-anchor="${o.a||'start'}"${o.stroke?` paint-order="stroke" stroke="#0b1f3a" stroke-width="3.5" stroke-linejoin="round"`:''}>${t}</text>`;
 const PTS = (arr, X, Y) => arr.map((v,i)=>`${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('L');
 function niceStep(range, n){ const r = range/n, p = Math.pow(10, Math.floor(Math.log10(r))), m = r/p; return (m<=1.5?1:m<=3?2:m<=7?5:10)*p; }

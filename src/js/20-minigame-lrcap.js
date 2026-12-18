@@ -59,7 +59,7 @@ function dispatchSVG(M){
   const W=300, H=132, ml=26, mr=6, mt=10, mb=20, mx = M.mw*1.15;
   const X = h => ml + (h+0.5)/24*(W-ml-mr), Y = v => mt + (mx - v)/(2*mx)*(H-mt-mb), bw = (W-ml-mr)/24*0.72;
   let s = `<line x1="${ml}" x2="${W-mr}" y1="${Y(0)}" y2="${Y(0)}" stroke="#5d7899"/>`;
-  [M.mw,-M.mw/RTE1].forEach(v=> s += `<text x="${ml-4}" y="${Y(v)+3}" text-anchor="end" fill="#9fb8d4" font-size="9" font-family="Nunito" font-weight="800">${v>0?'+':'−'}${fmt(Math.abs(v))}</text>`);
+  [M.mw,-M.mw/RTE1].forEach(v=> s += `<text x="${ml-4}" y="${Y(v)+3}" text-anchor="end" fill="#9fb8d4" font-size="9" font-family="Source Sans 3" font-weight="800">${v>0?'+':'−'}${fmt(Math.abs(v))}</text>`);
   let soc = 0, pts = [];
   for (let h=0;h<24;h++){
     let p = 0; if (h>=10 && h<14) p = -M.mw/RTE1; if (h>=18 && h<22) p = M.mw;
@@ -67,7 +67,7 @@ function dispatchSVG(M){
     soc = clamp(soc + (p<0?25:p>0?-25:0),0,100); pts.push(`${X(h).toFixed(1)} ${(mt+(100-soc)/100*(H-mt-mb)).toFixed(1)}`);
   }
   s += `<path d="M${pts.join('L')}" fill="none" stroke="#ffcf3f" stroke-width="2" stroke-dasharray="4 3"/>`;
-  [0,6,12,18,23].forEach(h=> s += `<text x="${X(h)}" y="${H-6}" text-anchor="middle" fill="#9fb8d4" font-size="9" font-family="Nunito" font-weight="800">${h}h</text>`);
+  [0,6,12,18,23].forEach(h=> s += `<text x="${X(h)}" y="${H-6}" text-anchor="middle" fill="#9fb8d4" font-size="9" font-family="Source Sans 3" font-weight="800">${h}h</text>`);
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Despacho diário: carga ao meio-dia e descarga na ponta">${s}</svg>`;
 }
 function energySVG(M, D){
@@ -75,9 +75,9 @@ function energySVG(M, D){
   const X = y => ml + (y-0.5)/15*(W-ml-mr), Y = v => mt + (1-v/mx)*(H-mt-mb), bw = (W-ml-mr)/15*0.7;
   let s = '';
   D.E.forEach((e,i)=>{ const y=i+1, ok = e>=D.req-0.01; s += `<rect x="${X(y)-bw/2}" y="${Y(e)}" width="${bw}" height="${Y(0)-Y(e)}" rx="1.5" fill="${ok?'#3fc6ff':'#ef4a3c'}" stroke="#0b1f3a" stroke-width=".8"/>`; });
-  [[6,M.n5],[11,M.n10]].forEach(([y,n])=>{ if (n>0) s += `<text x="${X(y)}" y="${Y(D.E[y-1])-4}" text-anchor="middle" fill="#ffcf3f" font-size="9.5" font-family="Lilita One">+${n}</text>`; });
-  s += `<line x1="${ml}" x2="${W-mr}" y1="${Y(D.req)}" y2="${Y(D.req)}" stroke="#fff" stroke-width="2" stroke-dasharray="5 3"/><text x="${W-mr}" y="${Y(D.req)-4}" text-anchor="end" fill="#fff" font-size="9.5" font-family="Nunito" font-weight="900">exigido ${fmt(D.req)} MWh</text>`;
-  [1,5,10,15].forEach(y=> s += `<text x="${X(y)}" y="${H-6}" text-anchor="middle" fill="#9fb8d4" font-size="9" font-family="Nunito" font-weight="800">ano ${y}</text>`);
+  [[6,M.n5],[11,M.n10]].forEach(([y,n])=>{ if (n>0) s += `<text x="${X(y)}" y="${Y(D.E[y-1])-4}" text-anchor="middle" fill="#ffcf3f" font-size="9.5" font-family="Zilla Slab">+${n}</text>`; });
+  s += `<line x1="${ml}" x2="${W-mr}" y1="${Y(D.req)}" y2="${Y(D.req)}" stroke="#fff" stroke-width="2" stroke-dasharray="5 3"/><text x="${W-mr}" y="${Y(D.req)-4}" text-anchor="end" fill="#fff" font-size="9.5" font-family="Source Sans 3" font-weight="900">exigido ${fmt(D.req)} MWh</text>`;
+  [1,5,10,15].forEach(y=> s += `<text x="${X(y)}" y="${H-6}" text-anchor="middle" fill="#9fb8d4" font-size="9" font-family="Source Sans 3" font-weight="800">ano ${y}</text>`);
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Energia útil por ano contra a energia exigida pelo contrato">${s}</svg>`;
 }
 function lrRight(M){
@@ -212,11 +212,11 @@ function supplySVG(M){
   const ks = offs.map(o=>o.key), lo = Math.floor((Math.min(...ks, M.me.floor*betaOf(M.se))-60)/100)*100, hi = Math.ceil((Math.max(...ks)+30)/100)*100;
   const X = v => ml + v/xm*(W-ml-mr), Y = v => mt + (hi-v)/(hi-lo)*(H-mt-mb);
   let s = '', c = 0;
-  for (let v=lo; v<=hi; v+=100) s += `<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1d3a62"/><text x="${ml-4}" y="${Y(v)+3}" text-anchor="end" fill="#9fb8d4" font-size="9" font-family="Nunito" font-weight="800">${fmt(v)}</text>`;
+  for (let v=lo; v<=hi; v+=100) s += `<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1d3a62"/><text x="${ml-4}" y="${Y(v)+3}" text-anchor="end" fill="#9fb8d4" font-size="9" font-family="Source Sans 3" font-weight="800">${fmt(v)}</text>`;
   offs.forEach(o=>{ const x0 = X(c), x1 = X(c+o.mw); c += o.mw; const col = o.me ? '#ffcf3f' : o.status==='atendida' ? '#3fc6ff' : o.status==='marginal' ? '#a35bff' : '#4b6584';
     s += `<rect x="${x0}" y="${Y(o.key)}" width="${Math.max(1,x1-x0-0.8)}" height="${Y(lo)-Y(o.key)}" fill="${col}" stroke="#0b1f3a" stroke-width=".8"><title>${esc(o.owner)} · ${esc(SE[o.se].n)} · ${o.mw} MW · R$ ${fmt(o.price)}</title></rect>`; });
-  s += `<line x1="${X(M.d)}" x2="${X(M.d)}" y1="${mt}" y2="${H-mb}" stroke="#fff" stroke-width="2" stroke-dasharray="5 3"/><text x="${X(M.d)-3}" y="${mt+9}" text-anchor="end" fill="#fff" font-size="9.5" font-family="Nunito" font-weight="900">demanda ${fmt(M.d)} MW</text>`;
-  const fy = Y(M.me.floor*betaOf(M.se)); s += `<line x1="${ml}" x2="${W-mr}" y1="${fy}" y2="${fy}" stroke="#ef4a3c" stroke-width="1.5" stroke-dasharray="3 3"/><text x="${ml+3}" y="${fy-3}" fill="#ff8f80" font-size="9" font-family="Nunito" font-weight="900">seu VPL zero</text>`;
+  s += `<line x1="${X(M.d)}" x2="${X(M.d)}" y1="${mt}" y2="${H-mb}" stroke="#fff" stroke-width="2" stroke-dasharray="5 3"/><text x="${X(M.d)-3}" y="${mt+9}" text-anchor="end" fill="#fff" font-size="9.5" font-family="Source Sans 3" font-weight="900">demanda ${fmt(M.d)} MW</text>`;
+  const fy = Y(M.me.floor*betaOf(M.se)); s += `<line x1="${ml}" x2="${W-mr}" y1="${fy}" y2="${fy}" stroke="#ef4a3c" stroke-width="1.5" stroke-dasharray="3 3"/><text x="${ml+3}" y="${fy-3}" fill="#ff8f80" font-size="9" font-family="Source Sans 3" font-weight="900">seu VPL zero</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Curva de oferta do leilão por preço com β">${s}</svg>`;
 }
 const STLR = {atendida:'ATENDIDA', marginal:'MARGINAL', nao:'NÃO ATENDIDA', fora:'FORA'};
